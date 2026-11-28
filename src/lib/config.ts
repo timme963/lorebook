@@ -10,7 +10,23 @@ function setting(value: string | undefined): string | undefined {
 
 const env = import.meta.env;
 
-const supabaseUrl = setting(env.VITE_SUPABASE_URL);
+/** Only http(s) addresses; anything else would make the Supabase client throw while the app loads. */
+// new URL() instead of URL.canParse: the latter is missing in Android WebViews before 120 and iOS before 17
+function webAddress(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'https:' || protocol === 'http:' ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const rawSupabaseUrl = setting(env.VITE_SUPABASE_URL);
+const supabaseUrl = webAddress(rawSupabaseUrl);
+if (rawSupabaseUrl && !supabaseUrl) {
+  console.warn('[lorebook] VITE_SUPABASE_URL is not a valid http(s) address – account and sync are disabled');
+}
 const supabaseKey = setting(env.VITE_SUPABASE_PUBLISHABLE_KEY);
 
 export interface SupabaseConfig {
@@ -34,7 +50,7 @@ export const CONFIG = {
       ? ({ url: supabaseUrl, publishableKey: supabaseKey } satisfies SupabaseConfig)
       : undefined,
   /** Address of the deployed website, needed by the Android app for the update check and outgoing links. */
-  publicUrl: setting(env.VITE_PUBLIC_URL)?.replace(/\/$/, ''),
+  publicUrl: webAddress(setting(env.VITE_PUBLIC_URL))?.replace(/\/$/, ''),
   legal: {
     name: setting(env.VITE_LEGAL_NAME) ?? '',
     street: setting(env.VITE_LEGAL_STREET) ?? '',
