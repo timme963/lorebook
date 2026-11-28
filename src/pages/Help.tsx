@@ -1,6 +1,7 @@
 import { href } from '../router';
 import { APK_URL } from '../lib/platform';
 import { useLang } from '../lib/i18n';
+import { syncAvailable } from '../lib/supabase';
 
 function HelpDe() {
   return (
@@ -106,9 +107,16 @@ function HelpDe() {
       <section className="card stack">
         <h3>Datenschutz</h3>
         <p>
-          Ohne Account bleibt alles in deinem Browser. Mit <a href={href({ name: 'account' })}>Account</a> werden Kurse
-          und Fortschritt in der Cloud gesichert (Supabase, Frankfurt) und zwischen deinen Geräten abgeglichen. PDFs
-          bleiben immer nur auf dem Gerät. Kein Tracking.
+          {syncAvailable ? (
+            <>
+              Ohne Account bleibt alles in deinem Browser. Mit <a href={href({ name: 'account' })}>Account</a> werden
+              Kurse und Fortschritt in der Cloud gesichert (Supabase, Frankfurt) und zwischen deinen Geräten
+              abgeglichen. PDFs bleiben immer nur auf dem Gerät.
+            </>
+          ) : (
+            'Alles bleibt in deinem Browser bzw. in der App; diese Installation hat keinen Account und keinen Server.'
+          )}{' '}
+          Kein Tracking.
         </p>
         <p className="muted small">
           Hinweis: Kursmaterialien sind meist urheberrechtlich geschützt. Die erzeugten Dateien enthalten Zitate daraus,
@@ -119,11 +127,13 @@ function HelpDe() {
       <section className="card stack">
         <h3>Als App installieren</h3>
         <ul>
-          <li>
-            <strong>Android:</strong> <a href={APK_URL}>Lorebook-App herunterladen</a> (APK) und öffnen. Beim ersten Mal
-            fragt Android, ob der Browser Apps installieren darf: erlauben. Die App erinnert dich täglich an fällige
-            Wiederholungen (einstellbar unter „Account &amp; Daten“) und meldet sich, wenn es ein Update gibt.
-          </li>
+          {APK_URL && (
+            <li>
+              <strong>Android:</strong> <a href={APK_URL}>Lorebook-App herunterladen</a> (APK) und öffnen. Beim ersten
+              Mal fragt Android, ob der Browser Apps installieren darf: erlauben. Die App erinnert dich täglich an
+              fällige Wiederholungen (einstellbar unter „Account &amp; Daten“) und meldet sich, wenn es ein Update gibt.
+            </li>
+          )}
           <li>
             <strong>iPhone (Safari):</strong> Teilen-Symbol → „Zum Home-Bildschirm“.
           </li>
@@ -133,7 +143,8 @@ function HelpDe() {
           </li>
         </ul>
         <p className="muted small">
-          Kurse und Wiederholungen funktionieren auch offline. Mit Account sind App und Website auf demselben Stand.
+          Kurse und Wiederholungen funktionieren auch offline.
+          {syncAvailable && ' Mit Account sind App und Website auf demselben Stand.'}
         </p>
       </section>
     </div>
@@ -246,9 +257,16 @@ function HelpEn() {
       <section className="card stack">
         <h3>Privacy</h3>
         <p>
-          Without an account, everything stays in your browser. With an <a href={href({ name: 'account' })}>account</a>,
-          courses and progress are backed up to the cloud (Supabase, Frankfurt) and synced between your devices. PDFs
-          always stay on the device. No tracking.
+          {syncAvailable ? (
+            <>
+              Without an account, everything stays in your browser. With an{' '}
+              <a href={href({ name: 'account' })}>account</a>, courses and progress are backed up to the cloud
+              (Supabase, Frankfurt) and synced between your devices. PDFs always stay on the device.
+            </>
+          ) : (
+            'Everything stays in your browser or the app; this installation has no account and no server.'
+          )}{' '}
+          No tracking.
         </p>
         <p className="muted small">
           Note: course materials are usually copyrighted. The generated files contain quotes from them, so don't share
@@ -259,11 +277,13 @@ function HelpEn() {
       <section className="card stack">
         <h3>Install as an app</h3>
         <ul>
-          <li>
-            <strong>Android:</strong> <a href={APK_URL}>download the Lorebook app</a> (APK) and open it. The first time,
-            Android asks whether the browser may install apps: allow it. The app reminds you daily of due reviews (set
-            it under "Account &amp; data") and tells you when an update is available.
-          </li>
+          {APK_URL && (
+            <li>
+              <strong>Android:</strong> <a href={APK_URL}>download the Lorebook app</a> (APK) and open it. The first
+              time, Android asks whether the browser may install apps: allow it. The app reminds you daily of due
+              reviews (set it under "Account &amp; data") and tells you when an update is available.
+            </li>
+          )}
           <li>
             <strong>iPhone (Safari):</strong> Share icon → "Add to Home Screen".
           </li>
@@ -273,7 +293,8 @@ function HelpEn() {
           </li>
         </ul>
         <p className="muted small">
-          Courses and reviews work offline too. With an account, the app and the website stay in sync.
+          Courses and reviews work offline too.
+          {syncAvailable && ' With an account, the app and the website stay in sync.'}
         </p>
       </section>
     </div>

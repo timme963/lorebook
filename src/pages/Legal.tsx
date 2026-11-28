@@ -1,8 +1,42 @@
 import { LEGAL } from '../legal';
 import { href } from '../router';
 import { getLang } from '../lib/i18n';
+import { syncAvailable } from '../lib/supabase';
 
 const v = (s: string) => s.trim() || '[bitte ergänzen]';
+
+/** Body of section 4 of the privacy policy where the installation offers accounts. */
+function AccountProcessing() {
+  return (
+    <>
+      <p>
+        Wenn du einen Account anlegst, verarbeite ich zur Bereitstellung des Accounts und zum Abgleich zwischen deinen
+        Geräten (Art. 6 Abs. 1 lit. b DSGVO):
+      </p>
+      <ul>
+        <li>
+          <strong>Zugangsdaten:</strong> E-Mail-Adresse, Passwort (nur als Hash), Zeitpunkte von Registrierung und
+          Anmeldung.
+        </li>
+        <li>
+          <strong>Technische Protokolle der Anmeldung:</strong> IP-Adresse und Browserkennung, zur Absicherung gegen
+          Missbrauch, kurzzeitig gespeichert.
+        </li>
+        <li>
+          <strong>Lerndaten:</strong> eine Kopie deiner Kurse und Kapitel (inkl. darin enthaltener Zitate aus deinem
+          Kursmaterial), deiner Antworten, Wiederholungstermine, Bewertungen, XP und Lerntage.
+        </li>
+        <li>
+          <strong>E-Mails:</strong> Zur Bestätigung deiner Adresse bekommst du eine E-Mail.
+        </li>
+      </ul>
+      <p>
+        Die Lerndaten sind nur für deinen Account abrufbar. Es gibt keine öffentlichen Profile. Kurse lassen sich nur
+        als Datei weitergeben, die du selbst verschickst; über den Server wird nichts geteilt.
+      </p>
+    </>
+  );
+}
 
 /** Legal texts exist in German only – the English UI shows a note about that. */
 function GermanOnly() {
@@ -105,31 +139,14 @@ export function DatenschutzPage() {
 
       <section className="card stack">
         <h3>4. Account und Synchronisierung (freiwillig)</h3>
-        <p>
-          Wenn du einen Account anlegst, verarbeite ich zur Bereitstellung des Accounts und zum Abgleich zwischen deinen
-          Geräten (Art. 6 Abs. 1 lit. b DSGVO):
-        </p>
-        <ul>
-          <li>
-            <strong>Zugangsdaten:</strong> E-Mail-Adresse, Passwort (nur als Hash), Zeitpunkte von Registrierung und
-            Anmeldung.
-          </li>
-          <li>
-            <strong>Technische Protokolle der Anmeldung:</strong> IP-Adresse und Browserkennung, zur Absicherung gegen
-            Missbrauch, kurzzeitig gespeichert.
-          </li>
-          <li>
-            <strong>Lerndaten:</strong> eine Kopie deiner Kurse und Kapitel (inkl. darin enthaltener Zitate aus deinem
-            Kursmaterial), deiner Antworten, Wiederholungstermine, Bewertungen, XP und Lerntage.
-          </li>
-          <li>
-            <strong>E-Mails:</strong> Zur Bestätigung deiner Adresse bekommst du eine E-Mail.
-          </li>
-        </ul>
-        <p>
-          Die Lerndaten sind nur für deinen Account abrufbar. Es gibt keine Funktion zum Teilen und keine öffentlichen
-          Profile.
-        </p>
+        {syncAvailable ? (
+          <AccountProcessing />
+        ) : (
+          <p>
+            In dieser Installation gibt es keinen Account und keine Synchronisierung. Es werden keine Lerndaten an einen
+            Server übertragen.
+          </p>
+        )}
       </section>
 
       <section className="card stack">
@@ -151,12 +168,14 @@ export function DatenschutzPage() {
       <section className="card stack">
         <h3>6. Dienstleister (Auftragsverarbeiter)</h3>
         <ul>
-          <li>
-            <strong>Supabase</strong> (Supabase, Inc., USA): Datenbank, Anmeldung und E-Mail-Versand für Accounts. Die
-            Daten liegen in einem Rechenzentrum in der EU (Frankfurt am Main). Mit Supabase besteht ein
-            Auftragsverarbeitungsvertrag. Mögliche Übermittlungen in die USA sind über die EU-Standardvertragsklauseln
-            abgesichert.
-          </li>
+          {syncAvailable && (
+            <li>
+              <strong>Supabase</strong> (Supabase, Inc., USA): Datenbank, Anmeldung und E-Mail-Versand für Accounts. Die
+              Daten liegen in einem Rechenzentrum in der EU (Frankfurt am Main). Mit Supabase besteht ein
+              Auftragsverarbeitungsvertrag. Mögliche Übermittlungen in die USA sind über die EU-Standardvertragsklauseln
+              abgesichert.
+            </li>
+          )}
           <li>
             <strong>Cloudflare</strong> (Cloudflare, Inc., USA): Auslieferung der Website, siehe Abschnitt 3. Cloudflare
             ist unter dem EU-US Data Privacy Framework zertifiziert. Zusätzlich gelten die Standardvertragsklauseln aus
@@ -167,11 +186,16 @@ export function DatenschutzPage() {
 
       <section className="card stack">
         <h3>7. Speicherdauer und Löschung</h3>
+        {syncAvailable && (
+          <p>
+            Die Daten in der Cloud speichere ich, solange dein Account besteht. Unter{' '}
+            <a href={href({ name: 'account' })}>Account &amp; Daten</a> kannst du deinen Account jederzeit selbst
+            löschen. Dann werden Account und alle Cloud-Daten sofort endgültig gelöscht.
+          </p>
+        )}
         <p>
-          Die Daten in der Cloud speichere ich, solange dein Account besteht. Unter{' '}
-          <a href={href({ name: 'account' })}>Account &amp; Daten</a> kannst du deinen Account jederzeit selbst löschen.
-          Dann werden Account und alle Cloud-Daten sofort endgültig gelöscht. Die Daten in deinem Browser löschst du
-          unter <a href={href({ name: 'account' })}>Account &amp; Daten</a> oder über die Browser-Einstellungen.
+          Die Daten in deinem Browser löschst du unter <a href={href({ name: 'account' })}>Account &amp; Daten</a> oder
+          über die Browser-Einstellungen.
         </p>
       </section>
 
