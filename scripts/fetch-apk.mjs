@@ -4,7 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const gh = process.env.GH_BIN || (process.platform === 'win32' ? 'C:/Program Files/GitHub CLI/gh.exe' : 'gh');
-const repo = 'timme963/lorebook';
+// the repository of the current checkout, so forks fetch their own builds
+const repo = execFileSync(gh, ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], {
+  encoding: 'utf8',
+}).trim();
 const run = (args) => execFileSync(gh, args, { encoding: 'utf8' }).trim();
 
 const [runId, runNumber] = run([

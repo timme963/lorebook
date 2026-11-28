@@ -8,6 +8,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Pull requests from forks run this workflow too, so the token only gets what the jobs need.
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   secrets:
     runs-on: ubuntu-latest
@@ -18,7 +23,8 @@ jobs:
           fetch-depth: 0
 
       - name: Scan for secrets
-        uses: gitleaks/gitleaks-action@v2
+        # third-party action pinned to the commit of v3.0.0, so a moved tag cannot change what runs here
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -77,6 +83,17 @@ jobs:
 
       - name: Build web app
         run: npm run build
+        # settings of the official installation (public values, see .env.example); forks without them build without sync
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_PUBLIC_URL: ${{ vars.VITE_PUBLIC_URL }}
+          VITE_LEGAL_NAME: ${{ vars.VITE_LEGAL_NAME }}
+          VITE_LEGAL_STREET: ${{ vars.VITE_LEGAL_STREET }}
+          VITE_LEGAL_ZIP_CITY: ${{ vars.VITE_LEGAL_ZIP_CITY }}
+          VITE_LEGAL_COUNTRY: ${{ vars.VITE_LEGAL_COUNTRY }}
+          VITE_LEGAL_EMAIL: ${{ vars.VITE_LEGAL_EMAIL }}
+          VITE_LEGAL_PHONE: ${{ vars.VITE_LEGAL_PHONE }}
 
       # pull requests stop after checks, tests and build; the APK is only needed for main
       - name: Sync Android project
