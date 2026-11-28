@@ -22,7 +22,19 @@ Lorebook ruft selbst keine KI auf. Du lädst dein PDF bei Claude, ChatGPT oder G
 - **Wiederholung:** FSRS-6 (ts-fsrs) mit Ziel 93 % Erinnerung und höchstens 90 Tagen Abstand. Hat ein Kurs ein Prüfungsdatum, kommt jede Karte spätestens 2 Tage vorher noch einmal. „Nochmal“ bringt die Karte in derselben Runde nach drei anderen zurück.
 - **Korrektheit:** Zu jeder Frage gibt es Zitat und PDF-Seite. Prompt B prüft die erzeugten Inhalte in einem zweiten Chat gegen das PDF.
 
-Live: https://lorebook-9yf.pages.dev · Impressum und Datenschutz unter `#/impressum` und `#/datenschutz` (Angaben in `src/legal.ts`).
+Live: https://lorebook-9yf.pages.dev · Impressum und Datenschutz unter `#/impressum` und `#/datenschutz`.
+
+## Konfiguration
+
+Was je Installation verschieden ist, kommt beim Bauen aus `VITE_*`-Variablen (Vorlage: `.env.example`, eigene Werte in `.env.local`, das nicht eingecheckt wird):
+
+- `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`: Supabase-Projekt für Account und Sync. Ohne sie läuft die App ohne Account, alle Daten bleiben auf dem Gerät.
+- `VITE_PUBLIC_URL`: Adresse der Website mit `https://`, für Update-Hinweis und Links der Android-App.
+- `VITE_LEGAL_*`: Angaben fürs Impressum. Wer eine Installation betreibt, ist dafür verantwortlich; fehlen Name, Straße, PLZ/Ort oder E-Mail, steht dort „[bitte ergänzen]“, Land und Telefon entfallen einfach.
+
+Die Datenschutzerklärung (`src/pages/Legal.tsx`) beschreibt diese Installation (Cloudflare Pages, Supabase in Frankfurt); wer selbst betreibt, passt sie an. Ohne Supabase-Werte blendet sie Account und Supabase aus.
+
+Alle Werte landen im öffentlichen JavaScript – hier gehören keine Geheimnisse hin. Die CI baut die Android-App mit denselben Werten aus den Repository-Variablen (Settings → Secrets and variables → Actions → Variables). Ein Fork ohne eigene Werte nutzt also weder dieses Supabase-Projekt noch dieses Impressum.
 
 ## Entwicklung
 
@@ -55,7 +67,7 @@ npm run deploy:web-only  # wie deploy, aber mit der zuletzt geladenen APK statt 
 
 Projekt `lorebook` (`pvzzxmwtaokcefkuyevn`, Frankfurt).
 
-- Tabelle `public.records(user_id, tbl, id, data jsonb, deleted, updated_at)` mit RLS (nur eigene Zeilen). Trigger `records_lww`: ältere Stände (`data._ts`) überschreiben keine neueren.
+- Tabelle `public.records(user_id, tbl, id, data jsonb, deleted, updated_at)` mit RLS (nur eigene Zeilen). Trigger `records_lww`: ältere Stände (`data._ts`) überschreiben keine neueren. Ein Datensatz darf höchstens 1 MB groß sein (`records_data_size`), angemeldete Nutzer haben nur `SELECT`, `INSERT`, `UPDATE` und `DELETE`.
 - Funktion `delete_own_account()`: löscht den eigenen Account samt Daten („Account löschen“ in der App).
 - Sync (`src/lib/sync.ts`): lokale Änderungen bekommen `_ts`, werden hochgeladen; Abholen per `updated_at`; Löschungen als Tombstones. XP und Lerntage pro Gerät, damit nichts verloren geht.
 - Auth-Einstellungen im Dashboard: Site URL `https://lorebook-9yf.pages.dev`, E-Mail-Bestätigung an. „Allow new users to sign up“ abschalten, wenn niemand sonst sich registrieren soll.

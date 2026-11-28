@@ -1,8 +1,42 @@
 import { LEGAL } from '../legal';
 import { href } from '../router';
 import { getLang } from '../lib/i18n';
+import { syncAvailable } from '../lib/supabase';
 
 const v = (s: string) => s.trim() || '[bitte ergänzen]';
+
+/** Body of section 4 of the privacy policy where the installation offers accounts. */
+function AccountProcessing() {
+  return (
+    <>
+      <p>
+        Wenn du einen Account anlegst, verarbeite ich zur Bereitstellung des Accounts und zum Abgleich zwischen deinen
+        Geräten (Art. 6 Abs. 1 lit. b DSGVO):
+      </p>
+      <ul>
+        <li>
+          <strong>Zugangsdaten:</strong> E-Mail-Adresse, Passwort (nur als Hash), Zeitpunkte von Registrierung und
+          Anmeldung.
+        </li>
+        <li>
+          <strong>Technische Protokolle der Anmeldung:</strong> IP-Adresse und Browserkennung, zur Absicherung gegen
+          Missbrauch, kurzzeitig gespeichert.
+        </li>
+        <li>
+          <strong>Lerndaten:</strong> eine Kopie deiner Kurse und Kapitel (inkl. darin enthaltener Zitate aus deinem
+          Kursmaterial), deiner Antworten, Wiederholungstermine, Bewertungen, XP und Lerntage.
+        </li>
+        <li>
+          <strong>E-Mails:</strong> Zur Bestätigung deiner Adresse bekommst du eine E-Mail.
+        </li>
+      </ul>
+      <p>
+        Die Lerndaten sind nur für deinen Account abrufbar. Es gibt keine öffentlichen Profile. Kurse lassen sich nur
+        als Datei weitergeben, die du selbst verschickst; über den Server wird nichts geteilt.
+      </p>
+    </>
+  );
+}
 
 /** Legal texts exist in German only – the English UI shows a note about that. */
 function GermanOnly() {
@@ -23,8 +57,12 @@ function Address() {
       <br />
       {v(LEGAL.zipCity)}
       <br />
-      {LEGAL.country}
-      <br />
+      {LEGAL.country && (
+        <>
+          {LEGAL.country}
+          <br />
+        </>
+      )}
       E-Mail: <a href={`mailto:${LEGAL.email}`}>{v(LEGAL.email)}</a>
       {LEGAL.phone.trim() && (
         <>
@@ -73,13 +111,15 @@ export function DatenschutzPage() {
       <section className="card stack">
         <h3>2. Grundprinzip: Deine Daten bleiben auf deinem Gerät</h3>
         <p>
-          Lorebook speichert Kurse, Kapitel, Antworten und Lernfortschritt im Speicher deines Browsers (IndexedDB). Ohne
-          Account verlassen diese Daten dein Gerät nicht. Es gibt kein Tracking, keine Analyse-Tools, keine Werbung und
-          keine Cookies zu solchen Zwecken.
+          Lorebook speichert Kurse, Kapitel, Antworten und Lernfortschritt im Speicher deines Browsers (IndexedDB).{' '}
+          {syncAvailable
+            ? 'Ohne Account verlassen diese Daten dein Gerät nicht.'
+            : 'Diese Daten verlassen dein Gerät nicht.'}{' '}
+          Es gibt kein Tracking, keine Analyse-Tools, keine Werbung und keine Cookies zu solchen Zwecken.
         </p>
         <p>
           <strong>PDFs</strong>, die du auf einer Kursseite hinterlegst, bleiben immer nur auf deinem Gerät. Sie werden
-          nie hochgeladen, auch nicht mit Account.
+          nie hochgeladen{syncAvailable && ', auch nicht mit Account'}.
         </p>
         <p>
           <strong>Lorebook ruft keine KI auf.</strong> Wenn du Inhalte mit Claude, ChatGPT, Gemini o. Ä. erzeugst, tust
@@ -100,32 +140,15 @@ export function DatenschutzPage() {
       </section>
 
       <section className="card stack">
-        <h3>4. Account und Synchronisierung (freiwillig)</h3>
-        <p>
-          Wenn du einen Account anlegst, verarbeite ich zur Bereitstellung des Accounts und zum Abgleich zwischen deinen
-          Geräten (Art. 6 Abs. 1 lit. b DSGVO):
-        </p>
-        <ul>
-          <li>
-            <strong>Zugangsdaten:</strong> E-Mail-Adresse, Passwort (nur als Hash), Zeitpunkte von Registrierung und
-            Anmeldung.
-          </li>
-          <li>
-            <strong>Technische Protokolle der Anmeldung:</strong> IP-Adresse und Browserkennung, zur Absicherung gegen
-            Missbrauch, kurzzeitig gespeichert.
-          </li>
-          <li>
-            <strong>Lerndaten:</strong> eine Kopie deiner Kurse und Kapitel (inkl. darin enthaltener Zitate aus deinem
-            Kursmaterial), deiner Antworten, Wiederholungstermine, Bewertungen, XP und Lerntage.
-          </li>
-          <li>
-            <strong>E-Mails:</strong> Zur Bestätigung deiner Adresse bekommst du eine E-Mail.
-          </li>
-        </ul>
-        <p>
-          Die Lerndaten sind nur für deinen Account abrufbar. Es gibt keine Funktion zum Teilen und keine öffentlichen
-          Profile.
-        </p>
+        <h3>4. Account und Synchronisierung{syncAvailable && ' (freiwillig)'}</h3>
+        {syncAvailable ? (
+          <AccountProcessing />
+        ) : (
+          <p>
+            In dieser Installation gibt es keinen Account und keine Synchronisierung. Es werden keine Lerndaten an einen
+            Server übertragen.
+          </p>
+        )}
       </section>
 
       <section className="card stack">
@@ -147,12 +170,14 @@ export function DatenschutzPage() {
       <section className="card stack">
         <h3>6. Dienstleister (Auftragsverarbeiter)</h3>
         <ul>
-          <li>
-            <strong>Supabase</strong> (Supabase, Inc., USA): Datenbank, Anmeldung und E-Mail-Versand für Accounts. Die
-            Daten liegen in einem Rechenzentrum in der EU (Frankfurt am Main). Mit Supabase besteht ein
-            Auftragsverarbeitungsvertrag. Mögliche Übermittlungen in die USA sind über die EU-Standardvertragsklauseln
-            abgesichert.
-          </li>
+          {syncAvailable && (
+            <li>
+              <strong>Supabase</strong> (Supabase, Inc., USA): Datenbank, Anmeldung und E-Mail-Versand für Accounts. Die
+              Daten liegen in einem Rechenzentrum in der EU (Frankfurt am Main). Mit Supabase besteht ein
+              Auftragsverarbeitungsvertrag. Mögliche Übermittlungen in die USA sind über die EU-Standardvertragsklauseln
+              abgesichert.
+            </li>
+          )}
           <li>
             <strong>Cloudflare</strong> (Cloudflare, Inc., USA): Auslieferung der Website, siehe Abschnitt 3. Cloudflare
             ist unter dem EU-US Data Privacy Framework zertifiziert. Zusätzlich gelten die Standardvertragsklauseln aus
@@ -163,11 +188,16 @@ export function DatenschutzPage() {
 
       <section className="card stack">
         <h3>7. Speicherdauer und Löschung</h3>
+        {syncAvailable && (
+          <p>
+            Die Daten in der Cloud speichere ich, solange dein Account besteht. Unter{' '}
+            <a href={href({ name: 'account' })}>Account &amp; Daten</a> kannst du deinen Account jederzeit selbst
+            löschen. Dann werden Account und alle Cloud-Daten sofort endgültig gelöscht.
+          </p>
+        )}
         <p>
-          Die Daten in der Cloud speichere ich, solange dein Account besteht. Unter{' '}
-          <a href={href({ name: 'account' })}>Account &amp; Daten</a> kannst du deinen Account jederzeit selbst löschen.
-          Dann werden Account und alle Cloud-Daten sofort endgültig gelöscht. Die Daten in deinem Browser löschst du
-          unter <a href={href({ name: 'account' })}>Account &amp; Daten</a> oder über die Browser-Einstellungen.
+          Die Daten in deinem Browser löschst du unter <a href={href({ name: 'account' })}>Account &amp; Daten</a> oder
+          über die Browser-Einstellungen.
         </p>
       </section>
 
@@ -175,9 +205,9 @@ export function DatenschutzPage() {
         <h3>8. Lokale Speicherung auf deinem Gerät</h3>
         <p>
           Lorebook nutzt IndexedDB und den lokalen Speicher (localStorage) deines Browsers für deine Lerndaten, die
-          Einstellung „Hell/Dunkel“ und, wenn du angemeldet bist, die Anmeldesitzung. Das ist technisch notwendig, damit
-          die App funktioniert (§ 25 Abs. 2 Nr. 2 TDDDG). Über den Service Worker funktioniert die App auch offline. Die
-          Daten verlassen dein Gerät nur in den oben beschriebenen Fällen.
+          Einstellung „Hell/Dunkel“{syncAvailable && ' und, wenn du angemeldet bist, die Anmeldesitzung'}. Das ist
+          technisch notwendig, damit die App funktioniert (§ 25 Abs. 2 Nr. 2 TDDDG). Über den Service Worker
+          funktioniert die App auch offline. Die Daten verlassen dein Gerät nur in den oben beschriebenen Fällen.
         </p>
       </section>
 
