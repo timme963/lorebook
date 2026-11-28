@@ -4,10 +4,11 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const gh = process.env.GH_BIN || (process.platform === 'win32' ? 'C:/Program Files/GitHub CLI/gh.exe' : 'gh');
-// the repository of the current checkout, so forks fetch their own builds
-const repo = execFileSync(gh, ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], {
-  encoding: 'utf8',
-}).trim();
+// builds come from the repository this checkout pushes to (origin); gh would prefer an upstream remote,
+// which in a fork is the original project, and the fork would then ship the original's APK
+const origin = execFileSync('git', ['remote', 'get-url', 'origin'], { encoding: 'utf8' }).trim();
+const repo = /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?$/.exec(origin)?.[1];
+if (!repo) throw new Error(`origin is not a GitHub repository: ${origin}`);
 const run = (args) => execFileSync(gh, args, { encoding: 'utf8' }).trim();
 
 const [runId, runNumber] = run([

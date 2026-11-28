@@ -119,11 +119,13 @@ function HelpDe() {
       <section className="card stack">
         <h3>Als App installieren</h3>
         <ul>
-          <li>
-            <strong>Android:</strong> <a href={APK_URL}>Lorebook-App herunterladen</a> (APK) und öffnen. Beim ersten Mal
-            fragt Android, ob der Browser Apps installieren darf: erlauben. Die App erinnert dich täglich an fällige
-            Wiederholungen (einstellbar unter „Account &amp; Daten“) und meldet sich, wenn es ein Update gibt.
-          </li>
+          {APK_URL && (
+            <li>
+              <strong>Android:</strong> <a href={APK_URL}>Lorebook-App herunterladen</a> (APK) und öffnen. Beim ersten
+              Mal fragt Android, ob der Browser Apps installieren darf: erlauben. Die App erinnert dich täglich an
+              fällige Wiederholungen (einstellbar unter „Account &amp; Daten“) und meldet sich, wenn es ein Update gibt.
+            </li>
+          )}
           <li>
             <strong>iPhone (Safari):</strong> Teilen-Symbol → „Zum Home-Bildschirm“.
           </li>
@@ -259,11 +261,13 @@ function HelpEn() {
       <section className="card stack">
         <h3>Install as an app</h3>
         <ul>
-          <li>
-            <strong>Android:</strong> <a href={APK_URL}>download the Lorebook app</a> (APK) and open it. The first time,
-            Android asks whether the browser may install apps: allow it. The app reminds you daily of due reviews (set
-            it under "Account &amp; data") and tells you when an update is available.
-          </li>
+          {APK_URL && (
+            <li>
+              <strong>Android:</strong> <a href={APK_URL}>download the Lorebook app</a> (APK) and open it. The first
+              time, Android asks whether the browser may install apps: allow it. The app reminds you daily of due
+              reviews (set it under "Account &amp; data") and tells you when an update is available.
+            </li>
+          )}
           <li>
             <strong>iPhone (Safari):</strong> Share icon → "Add to Home Screen".
           </li>
