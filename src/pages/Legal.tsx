@@ -111,13 +111,15 @@ export function DatenschutzPage() {
       <section className="card stack">
         <h3>2. Grundprinzip: Deine Daten bleiben auf deinem Gerät</h3>
         <p>
-          Lorebook speichert Kurse, Kapitel, Antworten und Lernfortschritt im Speicher deines Browsers (IndexedDB). Ohne
-          Account verlassen diese Daten dein Gerät nicht. Es gibt kein Tracking, keine Analyse-Tools, keine Werbung und
-          keine Cookies zu solchen Zwecken.
+          Lorebook speichert Kurse, Kapitel, Antworten und Lernfortschritt im Speicher deines Browsers (IndexedDB).{' '}
+          {syncAvailable
+            ? 'Ohne Account verlassen diese Daten dein Gerät nicht.'
+            : 'Diese Daten verlassen dein Gerät nicht.'}{' '}
+          Es gibt kein Tracking, keine Analyse-Tools, keine Werbung und keine Cookies zu solchen Zwecken.
         </p>
         <p>
           <strong>PDFs</strong>, die du auf einer Kursseite hinterlegst, bleiben immer nur auf deinem Gerät. Sie werden
-          nie hochgeladen, auch nicht mit Account.
+          nie hochgeladen{syncAvailable && ', auch nicht mit Account'}.
         </p>
         <p>
           <strong>Lorebook ruft keine KI auf.</strong> Wenn du Inhalte mit Claude, ChatGPT, Gemini o. Ä. erzeugst, tust
@@ -138,7 +140,7 @@ export function DatenschutzPage() {
       </section>
 
       <section className="card stack">
-        <h3>4. Account und Synchronisierung (freiwillig)</h3>
+        <h3>4. Account und Synchronisierung{syncAvailable && ' (freiwillig)'}</h3>
         {syncAvailable ? (
           <AccountProcessing />
         ) : (
@@ -203,9 +205,9 @@ export function DatenschutzPage() {
         <h3>8. Lokale Speicherung auf deinem Gerät</h3>
         <p>
           Lorebook nutzt IndexedDB und den lokalen Speicher (localStorage) deines Browsers für deine Lerndaten, die
-          Einstellung „Hell/Dunkel“ und, wenn du angemeldet bist, die Anmeldesitzung. Das ist technisch notwendig, damit
-          die App funktioniert (§ 25 Abs. 2 Nr. 2 TDDDG). Über den Service Worker funktioniert die App auch offline. Die
-          Daten verlassen dein Gerät nur in den oben beschriebenen Fällen.
+          Einstellung „Hell/Dunkel“{syncAvailable && ' und, wenn du angemeldet bist, die Anmeldesitzung'}. Das ist
+          technisch notwendig, damit die App funktioniert (§ 25 Abs. 2 Nr. 2 TDDDG). Über den Service Worker
+          funktioniert die App auch offline. Die Daten verlassen dein Gerät nur in den oben beschriebenen Fällen.
         </p>
       </section>
 

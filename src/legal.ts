@@ -8,5 +8,5 @@ export const LEGAL = {
   // whoever runs an installation is responsible for it, so the details come from its own configuration
   ...CONFIG.legal,
   /** Date of the privacy policy version */
-  updated: '17.11.2026',
+  updated: '28.11.2026',
 };

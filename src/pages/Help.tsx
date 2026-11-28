@@ -114,7 +114,7 @@ function HelpDe() {
               abgeglichen. PDFs bleiben immer nur auf dem Gerät.
             </>
           ) : (
-            'Alles bleibt in deinem Browser bzw. in der App; diese Installation hat keinen Account und keinen Server.'
+            'Alles bleibt in deinem Browser bzw. in der App; diese Installation hat keinen Account und keinen Server, der deine Daten speichert.'
           )}{' '}
           Kein Tracking.
         </p>
@@ -264,7 +264,7 @@ function HelpEn() {
               (Supabase, Frankfurt) and synced between your devices. PDFs always stay on the device.
             </>
           ) : (
-            'Everything stays in your browser or the app; this installation has no account and no server.'
+            'Everything stays in your browser or the app; this installation has no account and no server that stores your data.'
           )}{' '}
           No tracking.
         </p>
