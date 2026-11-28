@@ -29,7 +29,7 @@ Live: https://lorebook-9yf.pages.dev · Impressum und Datenschutz unter `#/impre
 Was je Installation verschieden ist, kommt beim Bauen aus `VITE_*`-Variablen (Vorlage: `.env.example`, eigene Werte in `.env.local`, das nicht eingecheckt wird):
 
 - `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`: Supabase-Projekt für Account und Sync. Ohne sie läuft die App ohne Account, alle Daten bleiben auf dem Gerät.
-- `VITE_PUBLIC_URL`: Adresse der Website, für Update-Hinweis und Links der Android-App.
+- `VITE_PUBLIC_URL`: Adresse der Website mit `https://`, für Update-Hinweis und Links der Android-App.
 - `VITE_LEGAL_*`: Angaben fürs Impressum. Wer eine Installation betreibt, ist dafür verantwortlich; fehlen Name, Straße, PLZ/Ort oder E-Mail, steht dort „[bitte ergänzen]“, Land und Telefon entfallen einfach.
 
 Die Datenschutzerklärung (`src/pages/Legal.tsx`) beschreibt diese Installation (Cloudflare Pages, Supabase in Frankfurt); wer selbst betreibt, passt sie an. Ohne Supabase-Werte blendet sie Account und Supabase aus.

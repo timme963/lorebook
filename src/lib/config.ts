@@ -22,11 +22,14 @@ function webAddress(value: string | undefined): string | undefined {
   }
 }
 
-const rawSupabaseUrl = setting(env.VITE_SUPABASE_URL);
-const supabaseUrl = webAddress(rawSupabaseUrl);
-if (rawSupabaseUrl && !supabaseUrl) {
-  console.warn('[lorebook] VITE_SUPABASE_URL is not a valid http(s) address – account and sync are disabled');
+/** A set but unusable address is ignored with a warning, so a missing https:// does not go unnoticed. */
+function checkedAddress(name: string, value: string | undefined): string | undefined {
+  const address = webAddress(value);
+  if (value && !address) console.warn(`[lorebook] ${name} is not a valid http(s) address and is ignored`);
+  return address;
 }
+
+const supabaseUrl = checkedAddress('VITE_SUPABASE_URL', setting(env.VITE_SUPABASE_URL));
 const supabaseKey = setting(env.VITE_SUPABASE_PUBLISHABLE_KEY);
 
 export interface SupabaseConfig {
@@ -50,7 +53,7 @@ export const CONFIG = {
       ? ({ url: supabaseUrl, publishableKey: supabaseKey } satisfies SupabaseConfig)
       : undefined,
   /** Address of the deployed website, needed by the Android app for the update check and outgoing links. */
-  publicUrl: webAddress(setting(env.VITE_PUBLIC_URL))?.replace(/\/$/, ''),
+  publicUrl: checkedAddress('VITE_PUBLIC_URL', setting(env.VITE_PUBLIC_URL))?.replace(/\/$/, ''),
   legal: {
     name: setting(env.VITE_LEGAL_NAME) ?? '',
     street: setting(env.VITE_LEGAL_STREET) ?? '',
