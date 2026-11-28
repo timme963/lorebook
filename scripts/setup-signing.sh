@@ -3,7 +3,10 @@
 # Key and password end up in ~/.lorebook (do NOT delete – without it updates can no longer be installed).
 set -euo pipefail
 D="$HOME/.lorebook"; mkdir -p "$D"
-REPO=timme963/lorebook
+# the repository this checkout pushes to; the secrets belong to it, not to an upstream project
+ORIGIN=$(git remote get-url origin)
+REPO=$(printf '%s' "$ORIGIN" | sed -nE 's#^.*github\.com[:/]([^/]+/[^/]+)$#\1#p' | sed 's#\.git$##')
+if [ -z "$REPO" ]; then echo "origin is not a GitHub repository: $ORIGIN" >&2; exit 1; fi
 GH="${GH_BIN:-/c/Program Files/GitHub CLI/gh.exe}"; command -v gh >/dev/null && GH=gh
 KT="${KEYTOOL:-/c/Program Files/AdoptOpenJDK/jdk-11.0.11.9-hotspot/bin/keytool}"; command -v keytool >/dev/null && KT=keytool
 
