@@ -1,6 +1,6 @@
 {
   "name": "lorebook",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Lernen mit Story, Vorabfragen und Spaced Repetition – Inhalte per Prompt aus eigenem PDF",
   "scripts": {
     "dev": "vite",
