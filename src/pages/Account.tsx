@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react';
-import { supabase } from '../lib/supabase';
+import { requireSupabase, syncAvailable } from '../lib/supabase';
 import { clearLocalSyncedData, deleteAccount, signOut, syncNow, useSyncStatus } from '../lib/sync';
 import { href } from '../router';
 import { isNative, PUBLIC_URL } from '../lib/platform';
@@ -72,13 +72,13 @@ function Login() {
     setError(undefined);
     setInfo(undefined);
     if (mode === 'login') {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      const { error } = await requireSupabase().auth.signInWithPassword({ email: email.trim(), password });
       if (error) setError(authError(error.message));
     } else {
-      const { data, error } = await supabase.auth.signUp({
+      const { data, error } = await requireSupabase().auth.signUp({
         email: email.trim(),
         password,
-        options: { emailRedirectTo: `${isNative ? PUBLIC_URL : location.origin}/#/account` },
+        options: { emailRedirectTo: `${isNative && PUBLIC_URL ? PUBLIC_URL : location.origin}/#/account` },
       });
       if (error) setError(authError(error.message));
       else if (!data.session) {
@@ -195,7 +195,16 @@ export default function AccountPage() {
         )}
       </section>
 
-      {status.state === 'off' ? (
+      {!syncAvailable ? (
+        <section className="card">
+          <p className="muted">
+            {tr(
+              'Account und Sync sind in dieser Installation nicht eingerichtet. Deine Daten bleiben auf diesem Gerät; sichern kannst du sie unten als Datei.',
+              'Account and sync are not set up in this installation. Your data stays on this device; you can back it up as a file below.',
+            )}
+          </p>
+        </section>
+      ) : status.state === 'off' ? (
         <Login />
       ) : (
         <section className="card stack">

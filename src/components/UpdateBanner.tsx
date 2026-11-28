@@ -16,17 +16,15 @@ export default function UpdateBanner() {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    if (!isNative) return;
+    if (!isNative || !PUBLIC_URL) return;
+    const site = PUBLIC_URL;
     const check = async () => {
       try {
-        const [info, res] = await Promise.all([
-          CapApp.getInfo(),
-          fetch(`${PUBLIC_URL}/version.json`, { cache: 'no-store' }),
-        ]);
+        const [info, res] = await Promise.all([CapApp.getInfo(), fetch(`${site}/version.json`, { cache: 'no-store' })]);
         if (!res.ok) return;
         const remote = (await res.json()) as VersionInfo;
         if (remote.android && remote.android.versionCode > Number(info.build))
-          setUrl(new URL(remote.android.url, PUBLIC_URL).toString());
+          setUrl(new URL(remote.android.url, site).toString());
       } catch {
         /* offline – try again next time */
       }

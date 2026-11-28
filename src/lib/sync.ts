@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { exportBackup } from './backup';
 import { db, getLocal, onLocalChange, setLocal, SYNC_TABLES, type SyncTable } from './db';
-import { supabase } from './supabase';
+import { requireSupabase, supabase } from './supabase';
 
 // Local first: IndexedDB stays the primary store. Sync reconciles rows with the table public.records.
 // Conflicts: the higher change timestamp _ts wins (enforced server-side by a trigger as well).
@@ -58,7 +58,9 @@ async function push(userId: string): Promise<number> {
   for (const t of tombs) rows.push({ user_id: userId, tbl: t.tbl, id: t.id, data: { _ts: t._ts }, deleted: true });
 
   for (let i = 0; i < rows.length; i += CHUNK) {
-    const { error } = await supabase.from('records').upsert(rows.slice(i, i + CHUNK), { onConflict: 'user_id,tbl,id' });
+    const { error } = await requireSupabase()
+      .from('records')
+      .upsert(rows.slice(i, i + CHUNK), { onConflict: 'user_id,tbl,id' });
     if (error) throw new Error(error.message);
   }
   await setLocal('sync:pushCursor', start - 1);
@@ -96,7 +98,7 @@ async function pull(): Promise<number> {
   let maxSeen = cursor;
   let total = 0;
   for (;;) {
-    let q = supabase
+    let q = requireSupabase()
       .from('records')
       .select('tbl,id,data,deleted,updated_at')
       .order('updated_at')
@@ -120,7 +122,7 @@ async function pull(): Promise<number> {
 }
 
 async function syncOnce(): Promise<void> {
-  const { data } = await supabase.auth.getSession();
+  const { data } = await requireSupabase().auth.getSession();
   const session = data.session;
   if (!session) return setStatus({ state: 'off', email: undefined });
   if (!navigator.onLine) return setStatus({ state: 'offline', email: session.user.email });
@@ -187,21 +189,24 @@ export async function clearLocalSyncedData(): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-  await supabase.auth.signOut();
+  await requireSupabase().auth.signOut();
   setStatus({ state: 'off', email: undefined, lastSync: undefined });
 }
 
 /** Deletes the account and all cloud data (server function) and signs out. Local data stays. */
 export async function deleteAccount(): Promise<void> {
-  const { error } = await supabase.rpc('delete_own_account');
+  const { error } = await requireSupabase().rpc('delete_own_account');
   if (error) throw new Error(error.message);
   for (const k of ['sync:pushCursor', 'sync:pullCursor', 'sync:firstDone', 'sync:user']) await db.local.delete(k);
-  await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+  await requireSupabase()
+    .auth.signOut({ scope: 'local' })
+    .catch(() => undefined);
 }
 
 export async function initSync(): Promise<void> {
   setStatus({ lastSync: (await getLocal<number | undefined>('sync:last', undefined)) ?? undefined });
   onLocalChange(() => scheduleSync());
+  if (!supabase) return;
   supabase.auth.onAuthStateChange((event, session) => {
     if (!session) return setStatus({ state: 'off', email: undefined });
     setStatus({ email: session.user.email, state: status.state === 'off' ? 'idle' : status.state });

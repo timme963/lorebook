@@ -23,8 +23,12 @@ function Address() {
       <br />
       {v(LEGAL.zipCity)}
       <br />
-      {LEGAL.country}
-      <br />
+      {LEGAL.country && (
+        <>
+          {LEGAL.country}
+          <br />
+        </>
+      )}
       E-Mail: <a href={`mailto:${LEGAL.email}`}>{v(LEGAL.email)}</a>
       {LEGAL.phone.trim() && (
         <>

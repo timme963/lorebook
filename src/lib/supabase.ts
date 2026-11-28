@@ -1,14 +1,30 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { CONFIG } from './config';
+import { tr } from './i18n';
 
-// public values (publishable key); access control is enforced by row level security
-const SUPABASE_URL = 'https://pvzzxmwtaokcefkuyevn.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_KrtX2Pj4oT8GwgAMfRqwpw__NE6HmOf';
+/** Null when the installation has no Supabase project configured; the app then runs without account and sync. */
+export const supabase: SupabaseClient | null = CONFIG.supabase
+  ? createClient(CONFIG.supabase.url, CONFIG.supabase.publishableKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        // sign-in with a code from the email instead of a link – also works in the installed app
+        detectSessionInUrl: false,
+      },
+    })
+  : null;
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    // sign-in with a code from the email instead of a link – also works in the installed app
-    detectSessionInUrl: false,
-  },
-});
+export const syncAvailable = supabase !== null;
+
+/** The client for code paths that only run with sync configured. */
+export function requireSupabase(): SupabaseClient {
+  if (!supabase) {
+    throw new Error(
+      tr(
+        'Account und Sync sind in dieser Installation nicht eingerichtet.',
+        'Account and sync are not set up in this installation.',
+      ),
+    );
+  }
+  return supabase;
+}

@@ -154,7 +154,7 @@ export default function App() {
         <span>·</span>
         <a href={href({ name: 'help' })}>{tr("So funktioniert's", 'How it works')}</a>
         <span>·</span>
-        {!isNative && (
+        {!isNative && APK_URL && (
           <>
             <a href={APK_URL}>{tr('Android-App', 'Android app')}</a>
             <span>·</span>
