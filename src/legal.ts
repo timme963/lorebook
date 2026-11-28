@@ -2,7 +2,7 @@ import { CONFIG } from './lib/config';
 
 /**
  * Details for the legal notice (Impressum) and privacy policy.
- * Empty fields appear on the page as "[bitte ergänzen]"; phone is optional.
+ * Empty name, street, zip/city or email appear as "[bitte ergänzen]"; country and phone are optional.
  */
 export const LEGAL = {
   // whoever runs an installation is responsible for it, so the details come from its own configuration
