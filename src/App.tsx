@@ -20,7 +20,7 @@ import { setLang, tr, useLang } from './lib/i18n';
 import { stopSpeaking } from './lib/speech';
 import { useEffect } from 'react';
 
-const SYNC_ICON = { off: '☁', idle: '☁', syncing: '⟳', offline: '☁', error: '⚠', conflict: '⚠' } as const;
+const SYNC_ICON = { off: '☁', idle: '☁', syncing: '⟳', offline: '☁', error: '⚠', conflict: '⚠', full: '⚠' } as const;
 const SYNC_TITLE = () =>
   ({
     off: tr('Nicht angemeldet – Daten nur in diesem Browser', 'Not signed in – data only in this browser'),
@@ -29,6 +29,10 @@ const SYNC_TITLE = () =>
     offline: tr('Offline – Sync wird nachgeholt', 'Offline – will sync later'),
     error: tr('Sync-Fehler', 'Sync error'),
     conflict: tr('Sync wartet auf deine Entscheidung', 'Sync is waiting for your decision'),
+    full: tr(
+      'Cloud-Speicher voll – neue Daten bleiben auf diesem Gerät',
+      'Cloud storage full – new data stays on this device',
+    ),
   }) as const;
 
 function TopBar() {

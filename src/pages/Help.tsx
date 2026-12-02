@@ -111,7 +111,8 @@ function HelpDe() {
             <>
               Ohne Account bleibt alles in deinem Browser. Mit <a href={href({ name: 'account' })}>Account</a> werden
               Kurse und Fortschritt in der Cloud gesichert (Supabase, Frankfurt) und zwischen deinen Geräten
-              abgeglichen. PDFs bleiben immer nur auf dem Gerät.
+              abgeglichen, bis zu 20 MB pro Account (reicht für viele Dutzend Kurse). PDFs bleiben immer nur auf dem
+              Gerät.
             </>
           ) : (
             'Alles bleibt in deinem Browser bzw. in der App; diese Installation hat keinen Account und keinen Server, der deine Daten speichert.'
@@ -261,7 +262,8 @@ function HelpEn() {
             <>
               Without an account, everything stays in your browser. With an{' '}
               <a href={href({ name: 'account' })}>account</a>, courses and progress are backed up to the cloud
-              (Supabase, Frankfurt) and synced between your devices. PDFs always stay on the device.
+              (Supabase, Frankfurt) and synced between your devices, up to 20 MB per account (enough for dozens of
+              courses). PDFs always stay on the device.
             </>
           ) : (
             'Everything stays in your browser or the app; this installation has no account and no server that stores your data.'

@@ -25,6 +25,7 @@ const STATE_LABEL = () =>
     offline: tr('offline – wird nachgeholt', 'offline – will sync later'),
     error: tr('Fehler beim Synchronisieren', 'Sync error'),
     conflict: tr('wartet auf deine Entscheidung', 'waiting for your decision'),
+    full: tr('Cloud-Speicher voll', 'cloud storage full'),
   }) as const;
 
 const AUTH_ERRORS = (): [RegExp, string][] => [
@@ -211,7 +212,7 @@ export default function AccountPage() {
           <div className="row between wrap gap">
             <div>
               <strong>{status.email}</strong>
-              <p className={`small ${status.state === 'error' ? 'error' : 'muted'}`}>
+              <p className={`small ${status.state === 'error' || status.state === 'full' ? 'error' : 'muted'}`}>
                 {STATE_LABEL()[status.state]} · {tr('zuletzt', 'last')} {timeAgo(status.lastSync)}
               </p>
             </div>
@@ -224,6 +225,14 @@ export default function AccountPage() {
             </button>
           </div>
           {status.state === 'error' && status.error && <p className="error small">{status.error}</p>}
+          {status.state === 'full' && (
+            <p className="error small">
+              {tr(
+                'Dein Cloud-Speicher ist voll. Neue Änderungen bleiben auf diesem Gerät, bis du Kurse löschst, die du nicht mehr brauchst. Danach läuft der Sync wieder.',
+                'Your cloud storage is full. New changes stay on this device until you delete courses you no longer need. Then sync resumes.',
+              )}
+            </p>
+          )}
 
           {status.state === 'conflict' && (
             <div className="feedback neutral">
