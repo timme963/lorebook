@@ -19,6 +19,8 @@ async function importShare(page: Page, json: string): Promise<void> {
   await page.goto('/#/import');
   await page.getByPlaceholder(/Antwort aus dem Chat hier einfügen/).fill(json);
   await page.getByRole('button', { name: 'Kurs importieren' }).click();
+  // the app leaves the import page once the course is saved; navigating earlier reloads and loses it
+  await expect(page).not.toHaveURL(/#\/import$/);
 }
 
 test('a shared course file imports as a course of its own', async ({ page }) => {
