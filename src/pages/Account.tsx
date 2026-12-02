@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react';
+import type { AuthError } from '@supabase/supabase-js';
 import { requireSupabase, syncAvailable } from '../lib/supabase';
 import { clearLocalSyncedData, deleteAccount, signOut, syncNow, useSyncStatus } from '../lib/sync';
 import { href } from '../router';
@@ -25,6 +26,7 @@ const STATE_LABEL = () =>
     offline: tr('offline – wird nachgeholt', 'offline – will sync later'),
     error: tr('Fehler beim Synchronisieren', 'Sync error'),
     conflict: tr('wartet auf deine Entscheidung', 'waiting for your decision'),
+    full: tr('Cloud-Speicher voll', 'cloud storage full'),
   }) as const;
 
 const AUTH_ERRORS = (): [RegExp, string][] => [
@@ -52,10 +54,23 @@ const AUTH_ERRORS = (): [RegExp, string][] => [
     tr('Das Passwort muss mindestens 8 Zeichen haben.', 'The password must be at least 8 characters.'),
   ],
   [/rate limit|too many/i, tr('Zu viele Versuche. Bitte kurz warten.', 'Too many attempts. Please wait a moment.')],
+  [
+    /error sending .*email/i,
+    tr(
+      'Die Bestätigungsmail konnte nicht verschickt werden. Versuch es später noch einmal.',
+      'The confirmation email could not be sent. Please try again later.',
+    ),
+  ],
 ];
 
-function authError(msg: string): string {
-  return AUTH_ERRORS().find(([re]) => re.test(msg))?.[1] ?? msg;
+function authError(error: AuthError): string {
+  // The built-in Supabase mail service only sends to members of the project's organisation.
+  if (error.code === 'email_address_not_authorized')
+    return tr(
+      'Neue Registrierungen sind hier gerade nicht möglich. Du kannst Lorebook ohne Account nutzen.',
+      'New sign-ups are not possible here right now. You can use Lorebook without an account.',
+    );
+  return AUTH_ERRORS().find(([re]) => re.test(error.message))?.[1] ?? error.message;
 }
 
 function Login() {
@@ -73,14 +88,14 @@ function Login() {
     setInfo(undefined);
     if (mode === 'login') {
       const { error } = await requireSupabase().auth.signInWithPassword({ email: email.trim(), password });
-      if (error) setError(authError(error.message));
+      if (error) setError(authError(error));
     } else {
       const { data, error } = await requireSupabase().auth.signUp({
         email: email.trim(),
         password,
         options: { emailRedirectTo: `${isNative && PUBLIC_URL ? PUBLIC_URL : location.origin}/#/account` },
       });
-      if (error) setError(authError(error.message));
+      if (error) setError(authError(error));
       else if (!data.session) {
         setInfo(
           tr(
@@ -211,7 +226,7 @@ export default function AccountPage() {
           <div className="row between wrap gap">
             <div>
               <strong>{status.email}</strong>
-              <p className={`small ${status.state === 'error' ? 'error' : 'muted'}`}>
+              <p className={`small ${status.state === 'error' || status.state === 'full' ? 'error' : 'muted'}`}>
                 {STATE_LABEL()[status.state]} · {tr('zuletzt', 'last')} {timeAgo(status.lastSync)}
               </p>
             </div>
@@ -224,6 +239,14 @@ export default function AccountPage() {
             </button>
           </div>
           {status.state === 'error' && status.error && <p className="error small">{status.error}</p>}
+          {status.state === 'full' && (
+            <p className="error small">
+              {tr(
+                'Dein Cloud-Speicher ist voll. Neue Änderungen bleiben auf diesem Gerät, bis du Kurse löschst, die du nicht mehr brauchst. Danach läuft der Sync wieder.',
+                'Your cloud storage is full. New changes stay on this device until you delete courses you no longer need. Then sync resumes.',
+              )}
+            </p>
+          )}
 
           {status.state === 'conflict' && (
             <div className="feedback neutral">

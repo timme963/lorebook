@@ -992,7 +992,8 @@ details summary {
   color: var(--accent);
 }
 .pill.sync-error,
-.pill.sync-conflict {
+.pill.sync-conflict,
+.pill.sync-full {
   color: var(--bad);
   border-color: var(--bad);
 }

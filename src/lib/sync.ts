@@ -12,7 +12,8 @@ const PAGE = 500;
 const PULL_OVERLAP_MS = 2 * 60 * 1000;
 
 export interface SyncStatus {
-  state: 'off' | 'idle' | 'syncing' | 'offline' | 'error' | 'conflict';
+  /** `full`: the account's cloud storage is full, new data stays on this device. */
+  state: 'off' | 'idle' | 'syncing' | 'offline' | 'error' | 'conflict' | 'full';
   email?: string;
   lastSync?: number;
   error?: string;
@@ -44,27 +45,64 @@ export interface RemoteRecord {
   updated_at: string;
 }
 
-async function push(userId: string): Promise<number> {
-  const cursor = await getLocal<number>('sync:pushCursor', 0);
-  const start = Date.now();
-  const rows: { user_id: string; tbl: SyncTable; id: string; data: unknown; deleted: boolean }[] = [];
+type PushRow = Omit<RemoteRecord, 'updated_at'> & { user_id: string };
 
-  for (const t of SYNC_TABLES) {
-    const items = (await db.table(t).where('_ts').above(cursor).toArray()) as Record<string, unknown>[];
-    for (const item of items)
-      rows.push({ user_id: userId, tbl: t, id: String(item[PK[t]]), data: item, deleted: false });
-  }
-  const tombs = await db.tombstones.where('_ts').above(cursor).toArray();
-  for (const t of tombs) rows.push({ user_id: userId, tbl: t.tbl, id: t.id, data: { _ts: t._ts }, deleted: true });
+/** Message of the database trigger records_track_usage() when an account's cloud storage is full. */
+const STORAGE_FULL_MESSAGE = 'storage quota exceeded';
 
+class StorageFullError extends Error {}
+
+// Set when the server refused new data as over the limit. Automatic syncs then retry the upload only after
+// a deletion instead of sending the whole backlog again on every change; syncNow() requests a retry.
+let storageFullSince: number | undefined;
+let retryUpload = false;
+
+async function upsert(rows: PushRow[]): Promise<void> {
   for (let i = 0; i < rows.length; i += CHUNK) {
     const { error } = await requireSupabase()
       .from('records')
       .upsert(rows.slice(i, i + CHUNK), { onConflict: 'user_id,tbl,id' });
+    if (error?.message === STORAGE_FULL_MESSAGE) throw new StorageFullError(error.message);
     if (error) throw new Error(error.message);
   }
+}
+
+/** Uploads local changes. Deletions go first and on their own, so they free cloud storage even when it is full. */
+async function push(userId: string): Promise<void> {
+  const cursor = await getLocal<number>('sync:pushCursor', 0);
+  const start = Date.now();
+  const retry = retryUpload;
+  retryUpload = false;
+  const byKey = new Map<string, PushRow>();
+
+  const tombs = await db.tombstones.where('_ts').above(cursor).toArray();
+  for (const t of tombs)
+    byKey.set(`${t.tbl}:${t.id}`, { user_id: userId, tbl: t.tbl, id: t.id, data: { _ts: t._ts }, deleted: true });
+  for (const t of SYNC_TABLES) {
+    const items = (await db.table(t).where('_ts').above(cursor).toArray()) as PushRow['data'][];
+    for (const item of items) {
+      const id = String(item[PK[t]]);
+      const key = `${t}:${id}`;
+      // A record deleted and re-created since the last push has both entries; an upsert may touch a row only once.
+      if ((byKey.get(key)?.data._ts ?? 0) > (item._ts ?? 0)) continue;
+      byKey.set(key, { user_id: userId, tbl: t, id, data: item, deleted: false });
+    }
+  }
+
+  const rows = [...byKey.values()];
+  const deletions = rows.filter((r) => r.deleted);
+  const writes = rows.filter((r) => !r.deleted);
+  await upsert(deletions);
+  const freedSpace = deletions.some((d) => (d.data._ts ?? 0) > (storageFullSince ?? 0));
+  if (writes.length > 0 && storageFullSince !== undefined && !freedSpace && !retry) throw new StorageFullError();
+  try {
+    await upsert(writes);
+  } catch (e) {
+    if (e instanceof StorageFullError) storageFullSince = Date.now();
+    throw e;
+  }
+  storageFullSince = undefined;
   await setLocal('sync:pushCursor', start - 1);
-  return rows.length;
 }
 
 export async function applyRemote(records: RemoteRecord[]): Promise<void> {
@@ -147,6 +185,7 @@ async function syncOnce(): Promise<void> {
     await setLocal('sync:last', now);
     setStatus({ state: 'idle', lastSync: now });
   } catch (e) {
+    if (e instanceof StorageFullError) return setStatus({ state: 'full', error: undefined });
     setStatus({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
   }
 }
@@ -154,7 +193,13 @@ async function syncOnce(): Promise<void> {
 let running: Promise<void> | null = null;
 let again = false;
 
+/** Syncs right away and also retries an upload the server refused because the cloud storage was full. */
 export function syncNow(): Promise<void> {
+  retryUpload = true;
+  return runSync();
+}
+
+function runSync(): Promise<void> {
   if (running) {
     again = true;
     return running;
@@ -174,7 +219,7 @@ let debounce: ReturnType<typeof setTimeout> | undefined;
 function scheduleSync(delay = 3000) {
   if (status.state === 'off' || status.state === 'conflict') return;
   clearTimeout(debounce);
-  debounce = setTimeout(() => void syncNow(), delay);
+  debounce = setTimeout(() => void runSync(), delay);
 }
 
 /** Deletes synced data on this device (without tombstones), e.g. when switching to another account. */

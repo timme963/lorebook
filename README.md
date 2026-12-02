@@ -65,12 +65,13 @@ npm run deploy:web-only  # wie deploy, aber mit der zuletzt geladenen APK statt 
 
 ## Backend (Supabase)
 
-Projekt `lorebook` (`pvzzxmwtaokcefkuyevn`, Frankfurt).
+Projekt `lorebook` (`pvzzxmwtaokcefkuyevn`, Frankfurt). Das Schema steht in `supabase/migrations/`; für eine eigene Installation die Dateien der Reihe nach im SQL-Editor des Supabase-Dashboards ausführen. Änderungen am Schema kommen als neue Datei dazu; angewendete Dateien bleiben unverändert.
 
 - Tabelle `public.records(user_id, tbl, id, data jsonb, deleted, updated_at)` mit RLS (nur eigene Zeilen). Trigger `records_lww`: ältere Stände (`data._ts`) überschreiben keine neueren. Ein Datensatz darf höchstens 1 MB groß sein (`records_data_size`), angemeldete Nutzer haben nur `SELECT`, `INSERT`, `UPDATE` und `DELETE`.
+- Speichergrenze: höchstens 20 MiB pro Account. Jeder Datensatz zählt mit der Textlänge von `data` und `id` plus 100 Byte, damit viele winzige Zeilen die Grenze nicht umgehen. Der Trigger `records_usage` führt den Zähler in `public.record_usage` mit, statt bei jedem Schreiben alle Zeilen zu summieren. Schreiben über die Grenze scheitert mit `storage quota exceeded`. Verkleinern geht immer; Löschungen von Datensätzen, die der Server nie hatte, kommen als neue Zeilen an und dürfen die Grenze um bis zu 1 MiB überschreiten, damit ein voller Account immer löschen kann. Auf `record_usage` haben Nutzer keinen Zugriff, sonst könnten sie ihren Zähler zurücksetzen. Die Zeile wird mit dem Account gelöscht. Grenze ändern: neue Migration mit `create or replace function public.records_track_usage()` und geänderter Konstante `quota`, dazu die Angabe in der Hilfe (`src/pages/Help.tsx`) anpassen.
 - Funktion `delete_own_account()`: löscht den eigenen Account samt Daten („Account löschen“ in der App).
-- Sync (`src/lib/sync.ts`): lokale Änderungen bekommen `_ts`, werden hochgeladen; Abholen per `updated_at`; Löschungen als Tombstones. XP und Lerntage pro Gerät, damit nichts verloren geht.
-- Auth-Einstellungen im Dashboard: Site URL `https://lorebook-9yf.pages.dev`, E-Mail-Bestätigung an. „Allow new users to sign up“ abschalten, wenn niemand sonst sich registrieren soll.
+- Sync (`src/lib/sync.ts`): lokale Änderungen bekommen `_ts`, werden hochgeladen (Löschungen zuerst und getrennt, damit sie auch bei vollem Speicher Platz schaffen; ist er voll, versucht der automatische Sync neue Daten erst nach einer Löschung wieder, „Jetzt synchronisieren“ sofort); Abholen per `updated_at`; Löschungen als Tombstones. XP und Lerntage pro Gerät, damit nichts verloren geht.
+- Auth-Einstellungen im Dashboard: Site URL `https://lorebook-9yf.pages.dev`, E-Mail-Bestätigung an. Der eingebaute Mailversand von Supabase schickt nur an Mitglieder der eigenen Supabase-Organisation; damit sich andere registrieren können, braucht es eigenen Mailversand (Authentication → Emails → SMTP). Dessen Anbieter gehört dann als weiterer Auftragsverarbeiter in Abschnitt 6 der Datenschutzerklärung (`src/pages/Legal.tsx`). „Allow new users to sign up“ abschalten, wenn niemand sonst sich registrieren soll.
 
 ## Aufbau
 
