@@ -1,6 +1,7 @@
 # 11 Risiken und technische Schulden
 
-Bekannte Grenzen, die Lorebook derzeit hinnimmt, mit ihrer Auswirkung und dem, was dagegen hilft.
+Für Entwickler und Betreiber: bekannte Grenzen, die Lorebook derzeit hinnimmt, mit ihrer Auswirkung und dem, was
+dagegen hilft.
 
 ## Neuimport setzt unfertige Kapitel zurück
 
@@ -32,8 +33,8 @@ Risiko bisher nicht.
 ## Registrierung für Fremde
 
 Der eingebaute Mailversand von Supabase stellt nur an Mitglieder der eigenen Organisation zu
-([Supabase](schnittstellen/supabase.md#e-mail-versand)). Andere können sich registrieren, bekommen aber keine
-Bestätigungsmail; die App zeigt dann einen Hinweis. Abhilfe: eigener SMTP-Anbieter und dessen Aufnahme in die
+([Supabase](schnittstellen/supabase.md#e-mail-versand)). Ohne eigenen Mailversand können sich deshalb nur
+Mitglieder der Organisation registrieren. Abhilfe: eigener SMTP-Anbieter und dessen Aufnahme in die
 Datenschutzerklärung ([Betrieb](../betrieb/README.md#eigener-mailversand)).
 
 ## Supabase im kostenlosen Tarif
@@ -51,9 +52,10 @@ vorher per Mail warnt.
 
 ## Löschvermerke enthalten Kursnamen
 
-Ein Löschvermerk in der Cloud besteht aus Tabelle, Schlüssel und `_ts`. Die Schlüssel von Kursen, Kapiteln und Karten
-beginnen mit dem Slug des Kurstitels. Nach dem Löschen eines Kurses bleibt sein Name in dieser Form gespeichert, bis
-der Account gelöscht wird.
+Ein Löschvermerk besteht aus Tabelle, Schlüssel und `_ts`. Die Schlüssel von Kursen, Kapiteln und Karten beginnen
+mit dem Slug des Kurstitels. Nach dem Löschen eines Kurses bleibt sein Name in dieser Form gespeichert: in der Cloud,
+bis der Account gelöscht wird, auf dem Gerät, bis alle lokalen Daten gelöscht werden. Lokale Löschvermerke werden auch
+nach dem Hochladen nicht entfernt.
 
 ## Sync ohne automatischen Test
 

@@ -1,6 +1,7 @@
 # 6 Laufzeitsicht
 
-Alle Abläufe laufen im Client. Server-Jobs gibt es nicht; was zeitgesteuert passiert, steht unter
+Für Entwickler: wie die Kernabläufe starten, welche Entscheidungen sie treffen und was bei Fehlern passiert. Alle
+Abläufe laufen im Client. Server-Jobs gibt es nicht; was zeitgesteuert passiert, steht unter
 [Zeitgesteuerte Abläufe](#zeitgesteuerte-abläufe).
 
 ## Kapitel importieren
@@ -19,8 +20,9 @@ Alle Abläufe laufen im Client. Server-Jobs gibt es nicht; was zeitgesteuert pas
      Transferfragen, Kapitel noch nicht mit Prompt B geprüft.
 5. **Bei Fehlern** zeigt die App höchstens 25 davon und einen Korrektur-Prompt mit genau dieser Liste, den man in
    denselben Chat zurückkopiert. Das Modell korrigiert dann nur das Format, statt das Kapitel neu zu schreiben.
-6. **Speichern** ([`courses.ts`](../../src/lib/courses.ts), eine Transaktion): Der Kurs wird über den Slug seines Titels
-   gefunden oder angelegt, das Kapitel unter `<kurs>:<nummer>` gespeichert.
+6. **Speichern** ([`courses.ts`](../../src/lib/courses.ts), eine Transaktion): Ist auf der Import-Seite ein Kurs
+   gewählt, kommt das Kapitel dorthin; sonst wird der Kurs über den Slug seines Titels gefunden oder angelegt. Das
+   Kapitel wird unter `<kurs>:<nummer>` gespeichert.
 
 **Erneuter Import desselben Kapitels**: Ist das Kapitel abgeschlossen, bleiben Fortschritt und Karten erhalten; Karten
 von Fragen, die es nicht mehr gibt, werden gelöscht, neue Fragen bekommen Karten. Ist es noch nicht abgeschlossen,
@@ -42,14 +44,16 @@ in der Kapitelzeile, sodass ein angefangenes Kapitel auf einem anderen Gerät an
 
 **Auslöser**: Lernende öffnen die Wiederholung für alle Kurse, einen Kurs oder dessen Schwachstellen.
 
-1. **Auswahl**: alle fälligen, nicht gesperrten Karten, älteste Fälligkeit zuerst. Das Schwachstellen-Training nimmt
-   stattdessen höchstens 20 Karten aus Lernzielen mit unter 90 % geschätzter Abrufwahrscheinlichkeit, die unsichersten
-   zuerst ([`insights.ts`](../../src/lib/insights.ts)).
+1. **Auswahl**: die bis zu 50 am längsten fälligen, nicht gesperrten Karten. Das Schwachstellen-Training nimmt
+   stattdessen die höchstens 20 unsichersten Karten aus Lernzielen mit unter 90 % geschätzter Abrufwahrscheinlichkeit
+   ([`insights.ts`](../../src/lib/insights.ts)). Beide Runden werden gemischt, damit sich Kapitel abwechseln statt in
+   Blöcken zu kommen.
 2. **Bewerten** ([`srs.ts`](../../src/lib/srs.ts)): FSRS-6 plant den nächsten Termin mit Ziel 93 % Erinnerung und
    höchstens 90 Tagen Abstand. Hat der Kurs einen Prüfungstermin, wird der Termin auf spätestens zwei Tage davor
    vorgezogen, bei zu knappem Termin auf einen Tag davor. Karte, Protokoll, XP und Lerntag werden in einer Transaktion
    gespeichert.
-3. **„Nochmal“** reiht die Karte in derselben Runde nach drei anderen wieder ein, damit sie nicht sofort wiederkommt.
+3. **Gleiche Runde**: Ist eine Karte nach der Bewertung in weniger als einer Stunde wieder fällig („Nochmal“, bei neuen
+   Karten auch „Schwer“), kommt sie in derselben Runde nach drei anderen noch einmal.
 
 **Nachplanen beim Start** (`retuneSchedules`): Bei jedem App-Start und nach einer Änderung des Prüfungstermins werden
 Termine, die unter früheren, längeren Einstellungen oder ohne Prüfungstermin geplant wurden, nach vorn gezogen. Das
@@ -62,7 +66,7 @@ bis sie auf der Kursseite korrigiert und freigegeben wird.
 ## Probeklausur
 
 1. **Fragen** ([`exam.ts`](../../src/lib/exam.ts)): 10, 20 oder 30 aus den Nach- und Wiederholungsfragen aller
-   abgeschlossenen Kapitel, zu 60 % Anwendung und Transfer, gemischt; Vorabfragen kommen nicht vor.
+   abgeschlossenen Kapitel, mindestens 60 % Anwendung und Transfer, soweit vorhanden, gemischt; Vorabfragen kommen nicht vor.
 2. **Zeitlimit**: 1,5 Minuten pro Multiple-Choice- oder Lückentextfrage, 4 Minuten pro offener Frage. Bis zur Abgabe
    gibt es keine Auflösung.
 3. **Auswertung**: Die App bewertet, was sie prüfen kann; offene Fragen bewerten Lernende danach selbst. Aus dem Anteil
@@ -104,13 +108,13 @@ als `__remote` markiert und stempeln nicht, sonst würde jede abgeholte Zeile so
 
 ### Auslöser
 
-| Auslöser                                    | Verzögerung |
-| ------------------------------------------- | ----------- |
-| Anmeldung oder App-Start mit Sitzung        | sofort      |
-| lokale Änderung                             | 3 s, entprellt |
-| wieder online, App wieder im Vordergrund    | 0,5 s       |
-| alle 5 Minuten, solange die App offen ist   | sofort      |
-| „Jetzt synchronisieren“                     | sofort, mit erneutem Upload-Versuch bei vollem Speicher |
+| Auslöser                                  | Verzögerung                                             |
+| ----------------------------------------- | ------------------------------------------------------- |
+| Anmeldung oder App-Start mit Sitzung      | sofort, mit erneutem Upload-Versuch bei vollem Speicher |
+| lokale Änderung                           | 3 s, entprellt                                          |
+| wieder online, App wieder im Vordergrund  | 0,5 s                                                   |
+| alle 5 Minuten, solange die App offen ist | sofort                                                  |
+| „Jetzt synchronisieren“                   | sofort, mit erneutem Upload-Versuch bei vollem Speicher |
 
 Es läuft immer nur ein Durchgang. Kommt währenddessen ein weiterer Auslöser, folgt genau ein weiterer Durchgang.
 
@@ -128,7 +132,7 @@ Es läuft immer nur ein Durchgang. Kommt währenddessen ein weiterer Auslöser, 
    angelegt, geht nur der neuere Eintrag mit ([Supabase](schnittstellen/supabase.md#upsert-berührt-jede-zeile-nur-einmal)).
    Löschungen gehen zuerst und getrennt hoch, damit sie auch bei vollem Speicher Platz schaffen; danach die übrigen
    Zeilen in Anfragen zu 200.
-5. **Fortschritt merken**: Der Upload-Cursor wird auf den Start des Durchgangs minus 1 ms gesetzt. Was während des
+5. **Fortschritt merken**: Der Upload-Cursor wird auf den Beginn des Hochladens minus 1 ms gesetzt. Was während des
    Uploads geändert wurde, hat einen späteren `_ts` und geht beim nächsten Mal mit.
 
 Die 2 Minuten Überlappung beim Abholen sind nötig, weil `updated_at` beim Schreiben gesetzt wird, die Zeile aber erst
@@ -147,20 +151,20 @@ Gerät in eigenen Zeilen (`xp:<gerät>`, `days:<gerät>`) und werden für die An
 Lehnt der Server neue Daten ab, weil der Account die Grenze erreicht hat
 ([Speichergrenze](schnittstellen/supabase.md#speichergrenze)), wechselt der Status auf `full`. Automatische
 Durchgänge laden danach weiter Löschungen hoch, versuchen neue Daten aber erst wieder, wenn seit der Ablehnung etwas
-gelöscht wurde; sonst schickte jede Änderung den ganzen Rückstand erneut. „Jetzt synchronisieren“ versucht es sofort.
+gelöscht wurde; sonst schickte jede Änderung den ganzen Rückstand erneut. Anmeldung, App-Start und „Jetzt synchronisieren“ versuchen es sofort.
 Neue Daten bleiben solange nur auf dem Gerät.
 
 ### Status
 
-| Status     | Bedeutung                                         | Was passiert bzw. was zu tun ist                                         |
-| ---------- | ------------------------------------------------- | ------------------------------------------------------------------------ |
-| `off`      | nicht angemeldet oder kein Supabase konfiguriert  | alles bleibt lokal                                                       |
-| `idle`     | letzter Durchgang erfolgreich                     | nichts                                                                   |
-| `syncing`  | Durchgang läuft                                   | nichts                                                                   |
-| `offline`  | kein Netz                                         | startet von selbst, sobald das Gerät wieder online ist                   |
+| Status     | Bedeutung                                         | Was passiert bzw. was zu tun ist                                           |
+| ---------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
+| `off`      | nicht angemeldet oder kein Supabase konfiguriert  | alles bleibt lokal                                                         |
+| `idle`     | letzter Durchgang erfolgreich                     | nichts                                                                     |
+| `syncing`  | Durchgang läuft                                   | nichts                                                                     |
+| `offline`  | kein Netz                                         | startet von selbst, sobald das Gerät wieder online ist                     |
 | `error`    | Anfrage gescheitert, Meldung in der Account-Seite | nächster Auslöser versucht es erneut; Cursor bleiben, nichts geht verloren |
-| `conflict` | lokale Daten gehören zu einem anderen Account     | Entscheidung der Lernenden auf der Account-Seite                         |
-| `full`     | Cloud-Speicher des Accounts voll                  | Kurse löschen, die man nicht mehr braucht; danach läuft der Sync weiter  |
+| `conflict` | lokale Daten gehören zu einem anderen Account     | Entscheidung der Lernenden auf der Account-Seite                           |
+| `full`     | Cloud-Speicher des Accounts voll                  | Kurse löschen, die man nicht mehr braucht; danach läuft der Sync weiter    |
 
 ### Account löschen
 

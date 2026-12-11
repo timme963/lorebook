@@ -1,6 +1,6 @@
 # 0006 – zod prüft importierte Inhalte und liefert die Typen
 
-Status: Accepted
+Status: Accepted · 2026-11-15
 
 ## Kontext
 
@@ -32,5 +32,5 @@ Englisch. Dieselbe Struktur braucht der übrige Code als TypeScript-Typen.
 
 - zod ist eine Laufzeit-Abhängigkeit im Bundle.
 - Schema, Prompts und `FORMAT_VERSION` ändern sich nur gemeinsam.
-- Weil die Sprache zur Laufzeit wechseln kann, setzt jeder Import vorher die Sprache von zod (`applyZodLocale`).
+- Weil die Sprache zur Laufzeit wechseln kann, setzt jeder Import vorher die Sprache der Meldungen.
 - Neu bewerten, wenn das Format so klein würde, dass eine Bibliothek sich nicht mehr lohnt.

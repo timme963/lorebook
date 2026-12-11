@@ -1,5 +1,7 @@
 # 1 Einführung und Ziele
 
+Für alle, die Lorebook kennenlernen: was es leistet, woran es sich messen lässt und für wen es gebaut ist.
+
 ## Aufgabe
 
 Lorebook hilft Studierenden, ein Kurs-PDF so zu lernen, dass es bis zur Prüfung hängen bleibt. Pro Kapitel läuft
@@ -23,18 +25,18 @@ Zitat und PDF-Seite, und ein zweiter Prompt lässt die Inhalte in einem neuen Ch
 
 In dieser Reihenfolge; prüfbare Szenarien dazu stehen in [Kapitel 10](10-qualitaetsanforderungen.md).
 
-| Ziel             | Bedeutung                                                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Datensparsamkeit | Ohne Account verlässt nichts das Gerät, PDFs nie. Mit Account liegt nur eine Kopie der Lerndaten in der EU.        |
-| Keine Kosten     | Weder Lernende noch Betreiber zahlen: keine KI-Aufrufe, keine eigenen Server, nur kostenlose Tarife.               |
-| Offline nutzbar  | Lernen und Wiederholen funktionieren ohne Netz; die Synchronisierung holt nach, sobald wieder Netz da ist.          |
+| Ziel             | Bedeutung                                                                                                             |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Datensparsamkeit | Ohne Account verlässt nichts das Gerät, PDFs nie. Mit Account liegt nur eine Kopie der Lerndaten in der EU.           |
+| Keine Kosten     | Weder Lernende noch Betreiber zahlen: keine KI-Aufrufe, keine eigenen Server, nur kostenlose Tarife.                  |
+| Offline nutzbar  | Lernen und Wiederholen funktionieren ohne Netz; die Synchronisierung holt nach, sobald wieder Netz da ist.            |
 | Korrekte Inhalte | Was die KI erzeugt, ist an Quelle und Seite gebunden, wird beim Import geprüft und lässt sich in der App korrigieren. |
-| Forkbar          | Ein Fork baut ohne eigene Konfiguration eine funktionierende App, ohne fremdes Backend oder fremdes Impressum.      |
+| Forkbar          | Ein Fork baut ohne eigene Konfiguration eine funktionierende App, ohne fremdes Backend oder fremdes Impressum.        |
 
 ## Beteiligte
 
-| Wer                  | Erwartung                                                                                                  |
-| -------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Lernende             | lernen mit ihrem eigenen Material, auf Handy und PC, ohne Kosten und ohne dass ihre Daten ausgewertet werden |
-| Betreiber            | Lorebook mit wenig Aufwand ausliefern und betreuen; eine Installation, ein Entwickler                      |
-| Forks und Mitwirkende | den Code verstehen, eine eigene Installation aufsetzen und Änderungen per Pull Request einbringen          |
+| Wer                   | Erwartung                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Lernende              | lernen mit ihrem eigenen Material, auf Handy und PC, ohne Kosten und ohne dass ihre Daten ausgewertet werden |
+| Betreiber             | Lorebook mit wenig Aufwand ausliefern und betreuen; eine Installation, ein Entwickler                        |
+| Forks und Mitwirkende | den Code verstehen, eine eigene Installation aufsetzen und Änderungen per Pull Request einbringen            |

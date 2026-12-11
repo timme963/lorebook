@@ -1,18 +1,20 @@
 # 2 Randbedingungen
 
+Für Entwickler und Betreiber: welche Vorgaben von außen die Lösung begrenzen und was daraus folgt.
+
 ## Kosten und Tarife
 
 Lorebook läuft vollständig in kostenlosen Tarifen. Daraus folgen Grenzen, die die Architektur berücksichtigt:
 
-| Dienst            | Grenze im kostenlosen Tarif                                                                 | Folge für Lorebook                                                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Supabase (Free)   | 500 MB Datenbank, danach nur noch lesend                                                    | höchstens 20 MiB pro Account ([Speicher voll](06-laufzeitsicht.md#speicher-voll)), höchstens 1 MB pro Datensatz                                                     |
-| Supabase (Free)   | pausiert Projekte nach einer Woche mit wenig Aktivität                                     | Sync und Anmeldung fallen dann aus, die App selbst nicht ([Betrieb](../betrieb/README.md#störungen))                                                               |
-| Supabase (Free)   | eingebauter Mailversand nur an Mitglieder der eigenen Organisation, wenige Mails pro Stunde | Fremde können sich erst mit eigenem SMTP registrieren ([Supabase](schnittstellen/supabase.md#e-mail-versand))                                                      |
-| Supabase (Free)   | keine automatischen Datenbank-Backups                                                       | die Daten jedes Accounts liegen ohnehin auf den Geräten; die Sicherungsdatei der App ist das Backup                                                                 |
-| Cloudflare Pages  | statische Dateien, keine Server-Logik                                                       | die Website besteht nur aus dem Build; die APK und `version.json` liegen als Dateien daneben                                                                       |
-| GitHub Actions    | Artefakte werden nach der eingestellten Frist gelöscht (hier 30 Tage)                       | `npm run deploy` findet ohne Build der letzten 30 Tage keine APK ([Betrieb](../betrieb/README.md#störungen))                                                        |
-| KI-Chats          | Antwortlänge pro Nachricht begrenzt, je nach Anbieter und Tarif                             | ein Prompt erzeugt genau ein Kapitel; abgeschnittene Antworten setzt man im Chat fort ([KI-Chats](schnittstellen/ki-chats.md#abgeschnittene-antworten))             |
+| Dienst           | Grenze im kostenlosen Tarif                                                                 | Folge für Lorebook                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Supabase (Free)  | 500 MB Datenbank, danach nur noch lesend                                                    | höchstens 20 MiB pro Account ([Speicher voll](06-laufzeitsicht.md#speicher-voll)), höchstens 1 MiB pro Datensatz                                        |
+| Supabase (Free)  | pausiert Projekte nach einer Woche mit wenig Aktivität                                      | Sync und Anmeldung fallen dann aus, die App selbst nicht ([Betrieb](../betrieb/README.md#störungen))                                                    |
+| Supabase (Free)  | eingebauter Mailversand nur an Mitglieder der eigenen Organisation, wenige Mails pro Stunde | Fremde können sich erst mit eigenem SMTP registrieren ([Supabase](schnittstellen/supabase.md#e-mail-versand))                                           |
+| Supabase (Free)  | keine automatischen Datenbank-Backups                                                       | die Daten jedes Accounts liegen ohnehin auf den Geräten; die Sicherungsdatei der App ist das Backup                                                     |
+| Cloudflare Pages | statische Dateien, keine Server-Logik                                                       | die Website besteht nur aus dem Build; die APK und `version.json` liegen als Dateien daneben                                                            |
+| GitHub Actions   | Artefakte werden nach der eingestellten Frist gelöscht (hier 30 Tage)                       | `npm run deploy` findet ohne Build der letzten 30 Tage keine APK ([Betrieb](../betrieb/README.md#störungen))                                            |
+| KI-Chats         | Antwortlänge pro Nachricht begrenzt, je nach Anbieter und Tarif                             | ein Prompt erzeugt genau ein Kapitel; abgeschnittene Antworten setzt man im Chat fort ([KI-Chats](schnittstellen/ki-chats.md#abgeschnittene-antworten)) |
 
 ## Plattformen
 

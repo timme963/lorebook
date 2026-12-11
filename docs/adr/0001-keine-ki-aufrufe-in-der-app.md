@@ -1,6 +1,6 @@
 # 0001 – Lorebook ruft keine KI auf
 
-Status: Accepted
+Status: Accepted · 2026-11-15
 
 ## Kontext
 

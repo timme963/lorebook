@@ -19,7 +19,7 @@ Lorebook ruft selbst keine KI auf. Du lädst dein PDF bei Claude, ChatGPT oder G
 - **Kurse teilen:** Kurs als `.lorebook.json`-Datei weitergeben, mit allen Kapiteln, ohne Fortschritt und PDF.
 - **Kursliste:** Kurse mit Stern stehen oben, die Reihenfolge lässt sich am Griff ⠿ per Ziehen festlegen (Maus, Touch und Tastatur). Beides wird mitsynchronisiert.
 - **Formeln:** LaTeX zwischen `\( \)` bzw. `\[ \]`, gerendert mit KaTeX (lazy). Der Import repariert vergessene doppelte Backslashes.
-- **Wiederholung:** FSRS-6 (ts-fsrs) mit Ziel 93 % Erinnerung und höchstens 90 Tagen Abstand. Hat ein Kurs ein Prüfungsdatum, kommt jede Karte spätestens 2 Tage vorher noch einmal. „Nochmal“ bringt die Karte in derselben Runde nach drei anderen zurück.
+- **Wiederholung:** FSRS (ts-fsrs) plant jede Karte kurz vor dem Vergessen; hat ein Kurs ein Prüfungsdatum, kommt jede Karte vorher noch einmal. Details in der [Laufzeitsicht](docs/architecture/06-laufzeitsicht.md#wiederholung).
 - **Korrektheit:** Zu jeder Frage gibt es Zitat und PDF-Seite. Prompt B prüft die erzeugten Inhalte in einem zweiten Chat gegen das PDF.
 
 Live: https://lorebook-9yf.pages.dev · Impressum und Datenschutz unter `#/impressum` und `#/datenschutz`.

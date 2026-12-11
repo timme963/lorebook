@@ -1,6 +1,6 @@
 # 0007 – Texte direkt im Code übersetzt
 
-Status: Accepted
+Status: Accepted · 2026-11-15
 
 ## Kontext
 

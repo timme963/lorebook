@@ -1,6 +1,6 @@
 # Schnittstelle KI-Chats
 
-Es gibt keine technische Verbindung: Lernende kopieren einen Prompt aus Lorebook und ihr PDF in einen KI-Chat
+Für Entwickler, die Prompts, Format oder Import ändern. Es gibt keine technische Verbindung: Lernende kopieren einen Prompt aus Lorebook und ihr PDF in einen KI-Chat
 (Claude, ChatGPT, Gemini o. ä.) und die Antwort zurück ([ADR 0001](../../adr/0001-keine-ki-aufrufe-in-der-app.md)).
 Der Vertrag besteht aus den Prompts ([`prompts.ts`](../../../src/lib/prompts.ts)) und dem Format, das
 [`schema.ts`](../../../src/lib/schema.ts) prüft. Hier steht, was die Modelle anders liefern als verlangt, und was
@@ -8,30 +8,10 @@ Lorebook daraus macht. Grenzen der Chats selbst stehen in [Kapitel 2](../02-rand
 
 ## Format
 
-Ein Kapitel ist ein JSON-Objekt; maßgeblich ist das Schema, hier die Kurzfassung:
-
-```jsonc
-{
-  "lorebook": 1,
-  "course": { "title": "…", "source": "…" },
-  "chapter": {
-    "number": 1, "title": "…", "pages": [3, 17],
-    "objectives": [{ "id": "o1", "text": "…", "summary": "3 Sätze für den Spickzettel", "source": { "page": 5, "quote": "…" } }],
-    "pretest":  [/* Fragen */],
-    "story": { "title": "…", "setting": "…", "scenes": [{ "objective": "o1", "title": "…", "text": "…", "concept": "…" }], "ending": "…" },
-    "posttest": [/* Fragen */],
-    "review":   [/* Fragen */]
-  },
-  "verified": false,
-  "verificationNotes": []
-}
-```
-
-Fragetypen: `mc` (`options`, `correct` als Zahl = Einfachauswahl oder Liste wie `[0, 2]` = Mehrfachauswahl), `cloze`
-(`___` im `prompt`, `answers`), `open` (`modelAnswer`, `rubric`). Jede Frage hat `id`, `objective`, `level`
-(`remember|understand|apply|transfer`), `explanation` und `source`.
-
-Geteilte Kurse (`.lorebook.json`) enthalten `{ "lorebookCourse": 1, "course": {…}, "chapters": [/* Kapitel */] }`.
+Maßgeblich für das Kapitelformat ist das Schema in [`schema.ts`](../../../src/lib/schema.ts); Prompt A zeigt den
+Modellen dasselbe Format als Beispiel ([`prompts.ts`](../../../src/lib/prompts.ts)). Ein geteilter Kurs
+(`.lorebook.json`) ist eine Hülle mit eigener Version (`lorebookCourse`), Kursangaben und einer Liste von Kapiteln im
+selben Format ([`share.ts`](../../../src/lib/share.ts)).
 
 **Versionierung**: `lorebook` trägt die Formatversion (`FORMAT_VERSION`). Ändert sich das Format, ändern sich Schema,
 Prompts und Version gemeinsam, sonst erzeugen die Prompts Kapitel, die der Import ablehnt.
@@ -78,7 +58,7 @@ zu beheben und das vollständige JSON erneut auszugeben. Die Fehlertexte kommen 
 Modelle erfinden Fakten, Seitenzahlen und Zitate. Lorebook begegnet dem auf drei Wegen:
 
 - Jedes Lernziel und jede Frage nennt PDF-Seite und wörtliches Zitat; die App zeigt beides an, mit hinterlegtem PDF
-  auch die Seite selbst. Liegt eine Seite außerhalb des Kapitels, warnt der Import.
+  auch die Seite selbst. Liegt die Seite einer Frage außerhalb des Kapitels, warnt der Import.
 - Prompt B prüft das Kapitel in einem neuen Chat erneut gegen das PDF, ohne den Verlauf der Erzeugung, und gibt es
   korrigiert mit `verified: true` und Anmerkungen zurück. Ungeprüfte Kapitel bekommen beim Import eine Warnung.
 - Was trotzdem falsch ist, korrigieren Lernende direkt in der App.

@@ -1,6 +1,6 @@
 # 0004 – Sync über eine generische Tabelle, neuerer Stand gewinnt
 
-Status: Accepted
+Status: Accepted · 2026-11-15
 
 ## Kontext
 
@@ -39,5 +39,6 @@ Zeile ändern, ist selten. Geräte sind oft offline und gleichen später ab.
   ([Konflikte](../architecture/06-laufzeitsicht.md#konflikte)).
 - Die Uhren der Geräte entscheiden Konflikte
   ([Kapitel 11](../architecture/11-risiken-und-technische-schulden.md#uhren-der-geräte-entscheiden-konflikte)).
-- Die Datenbank kann den Inhalt nicht sinnvoll abfragen; Grenzen gelten pro Zeile (1 MB) und pro Account (20 MiB).
+- Die Datenbank kann den Inhalt nicht sinnvoll abfragen; Grenzen gelten pro Zeile und pro Account
+  ([Kapitel 5](../architecture/05-bausteinsicht.md#grenzen)).
 - Neu bewerten, wenn Accounts geteilt werden sollen, also mehrere Personen dieselben Daten ändern.

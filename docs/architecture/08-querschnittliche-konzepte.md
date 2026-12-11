@@ -1,5 +1,7 @@
 # 8 Querschnittliche Konzepte
 
+Für Entwickler: Regeln und Mechanismen, die quer durch alle Bausteine gelten.
+
 ## Anmeldung und Rollen
 
 - **Account** mit E-Mail und Passwort über Supabase Auth, nur nötig für den Sync. Nach der Registrierung muss die
@@ -27,16 +29,17 @@ eigener Mailanbieter. Technisch gilt:
 
 ### Aufbewahrung und Löschung
 
-| Daten                                                | Ort                           | Aufbewahrung                       | Löschung                                                                 |
-| ---------------------------------------------------- | ----------------------------- | ---------------------------------- | ------------------------------------------------------------------------ |
-| Kurse, Kapitel, Karten, Fortschritt, PDFs            | Gerät (IndexedDB)             | bis Lernende sie löschen           | Kurs löschen, „Alle Daten auf diesem Gerät löschen“, Browserdaten löschen |
-| Sicherung vor dem ersten Sync                        | Gerät (`local`)               | wie oben                           | wie oben                                                                 |
-| Kopie der Lerndaten                                  | Supabase, `records`           | solange der Account besteht        | einzelne Zeilen per Sync; alles sofort mit „Account löschen“             |
-| Löschvermerke (`deleted`, nur Schlüssel und `_ts`)   | Supabase, `records`           | solange der Account besteht        | mit dem Account                                                          |
-| Speicherverbrauch                                    | Supabase, `record_usage`      | solange der Account besteht        | mit dem Account (Fremdschlüssel mit `on delete cascade`)                 |
-| E-Mail, Passwort-Hash, Zeitpunkte                    | Supabase Auth                 | solange der Account besteht        | „Account löschen“                                                        |
-| Anmeldeprotokolle (IP-Adresse, Browserkennung)       | Supabase                      | kurz; die Dauer legt Supabase fest | automatisch                                                              |
-| Verbindungsdaten beim Laden der Website              | Cloudflare                    | legt Cloudflare fest               | automatisch                                                              |
+| Daten                                              | Ort                      | Aufbewahrung                           | Löschung                                                                  |
+| -------------------------------------------------- | ------------------------ | -------------------------------------- | ------------------------------------------------------------------------- |
+| Kurse, Kapitel, Karten, Fortschritt, PDFs          | Gerät (IndexedDB)        | bis Lernende sie löschen               | Kurs löschen, „Alle Daten auf diesem Gerät löschen“, Browserdaten löschen |
+| Löschvermerke auf dem Gerät (Schlüssel und `_ts`)  | Gerät (`tombstones`)     | bis alle lokalen Daten gelöscht werden | „Alle Daten auf diesem Gerät löschen“, Browserdaten löschen               |
+| Sicherung vor dem ersten Sync                      | Gerät (`local`)          | wie oben                               | wie oben                                                                  |
+| Kopie der Lerndaten                                | Supabase, `records`      | solange der Account besteht            | einzelne Zeilen per Sync; alles sofort mit „Account löschen“              |
+| Löschvermerke (`deleted`, nur Schlüssel und `_ts`) | Supabase, `records`      | solange der Account besteht            | mit dem Account                                                           |
+| Speicherverbrauch                                  | Supabase, `record_usage` | solange der Account besteht            | mit dem Account (Fremdschlüssel mit `on delete cascade`)                  |
+| E-Mail, Passwort-Hash, Zeitpunkte                  | Supabase Auth            | solange der Account besteht            | „Account löschen“                                                         |
+| Anmeldeprotokolle (IP-Adresse, Browserkennung)     | Supabase                 | kurz; die Dauer legt Supabase fest     | automatisch                                                               |
+| Verbindungsdaten beim Laden der Website            | Cloudflare               | legt Cloudflare fest                   | automatisch                                                               |
 
 Begründung der Fristen: Die Cloud-Kopie existiert nur, damit der Account auf mehreren Geräten lernen kann; sie wird
 also genau so lange gebraucht, wie der Account besteht. Löschvermerke müssen so lange bleiben, damit ein Gerät, das
@@ -93,7 +96,7 @@ Was je Installation verschieden ist, kommt beim Bauen aus `VITE_*`-Variablen; di
 
 - **Erwartbare Fehler** zeigt die Oberfläche als Text in der gewählten Sprache: Importfehler mit Pfad im JSON,
   Anmeldefehler nach Code bzw. Meldung von Supabase übersetzt, Sync-Fehler im Status.
-- **Hintergrundaufgaben** (Sync, Erinnerungen, Nachplanen beim Start) fangen ihre Fehler und schreiben sie mit dem
+- **Hintergrundaufgaben** (Erinnerungen, Nachplanen beim Start, Demo-Kapitel) fangen ihre Fehler und schreiben sie mit dem
   Präfix `[lorebook]` in die Konsole. `console.log` ist im ausgelieferten Code nicht erlaubt (ESLint).
 - **Kein Logging an einen Server**: Fehler auf Geräten erfahren Betreiber nur, wenn Lernende sie melden. Auf
   Serverseite gibt es nur die Protokolle von Supabase ([Betrieb](../betrieb/README.md#logs)).
@@ -108,11 +111,11 @@ Was je Installation verschieden ist, kommt beim Bauen aus `VITE_*`-Variablen; di
 
 ## Tests
 
-| Ebene                       | Werkzeug                     | Was                                                                                                   |
-| --------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Fachlogik                   | Vitest, `src/lib/*.test.ts`  | Import und Reparatur, Antwortprüfung, Serie und Level, Probeklausur, Prompts, Formeln, Sprachantworten |
-| Oberfläche mit Daten        | Playwright, `e2e/`           | Demo-Kapitel durchspielen, Wiederholung, Fragen bearbeiten, Probeklausur, Teilen, Kursliste, Spickzettel |
-| Datenbank                   | von Hand                     | jede Schemaänderung in einer zurückgerollten Transaktion gegen das echte Schema                        |
+| Ebene                | Werkzeug                    | Was                                                                                                      |
+| -------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Fachlogik            | Vitest, `src/lib/*.test.ts` | Import und Reparatur, Antwortprüfung, Serie und Level, Probeklausur, Prompts, Formeln, Sprachantworten   |
+| Oberfläche mit Daten | Playwright, `e2e/`          | Demo-Kapitel durchspielen, Wiederholung, Fragen bearbeiten, Probeklausur, Teilen, Kursliste, Spickzettel |
+| Datenbank            | von Hand                    | jede Schemaänderung in einer zurückgerollten Transaktion gegen das echte Schema                          |
 
 Beide automatischen Ebenen laufen ohne Supabase. Der Sync gegen einen echten Server ist nicht automatisch getestet
 ([Kapitel 11](11-risiken-und-technische-schulden.md#sync-ohne-automatischen-test)).

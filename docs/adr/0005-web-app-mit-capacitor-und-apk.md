@@ -1,6 +1,6 @@
 # 0005 – Eine Web-App, für Android in Capacitor, APK über die Website
 
-Status: Accepted
+Status: Accepted · 2026-11-15
 
 ## Kontext
 
@@ -35,7 +35,8 @@ ein Entwicklerkonto, prüft jede Version und bringt laufende Pflichten mit sich.
 - Die Installation verlangt, dass Android Apps aus dem Browser zulässt; Updates installieren Lernende von Hand über
   den Hinweis in der App.
 - Der Signierschlüssel darf nie verloren gehen, sonst lässt sich keine neue Version über die installierte
-  installieren. Er liegt unter `~/.lorebook/` und als GitHub-Secret, weil die CI die APK baut. Der Zugang zu
+  installieren. Er liegt auf dem Entwicklerrechner und als GitHub-Secret, weil die CI die APK baut
+  ([Betrieb](../betrieb/README.md#einrichtung-einer-installation)). Der Zugang zu
   Cloudflare bleibt dagegen auf dem Entwicklerrechner, weil das Ausliefern dort stattfindet.
 - Die Build-Nummer der App ist die Laufnummer der CI ([Versionen](../architecture/07-verteilungssicht.md#versionen)).
 - Neu bewerten, wenn die Nutzerzahl einen Store rechtfertigt oder eine iOS-App nötig wird.

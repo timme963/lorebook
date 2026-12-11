@@ -1,6 +1,6 @@
 # 0003 – Supabase statt eines eigenen Servers
 
-Status: Accepted
+Status: Accepted · 2026-11-15
 
 ## Kontext
 

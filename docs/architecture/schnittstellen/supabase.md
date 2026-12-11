@@ -1,6 +1,6 @@
 # Schnittstelle Supabase
 
-Lorebook nutzt Supabase Auth und eine Postgres-Tabelle über PostgREST, beides mit `@supabase/supabase-js` direkt aus
+Für Entwickler und Betreiber. Lorebook nutzt Supabase Auth und eine Postgres-Tabelle über PostgREST, beides mit `@supabase/supabase-js` direkt aus
 dem Client ([`supabase.ts`](../../../src/lib/supabase.ts), [`sync.ts`](../../../src/lib/sync.ts)). URL und Publishable
 Key kommen aus `VITE_SUPABASE_URL` und `VITE_SUPABASE_PUBLISHABLE_KEY`; ohne sie gibt es keinen Account. Das Schema
 steht in [`supabase/migrations/`](../../../supabase/migrations/). Hier steht, was Supabase anders macht als erwartet,
@@ -14,7 +14,8 @@ die Rollen `anon` und `authenticated` freigibt. Deshalb:
 
 - `records` hat Row Level Security mit je einer Richtlinie für Lesen, Anlegen, Ändern und Löschen, jeweils nur bei
   `user_id = auth.uid()`. `user_id` setzt die Datenbank per Default, der Client schickt sie trotzdem mit.
-- `anon` hat auf `records` keine Rechte, `authenticated` nur `SELECT`, `INSERT`, `UPDATE` und `DELETE`.
+- `anon` hat auf `records` keine Rechte, `authenticated` `SELECT`, `INSERT`, `UPDATE` und `DELETE`, dazu `MAINTAIN`
+  aus der Grundvergabe von Supabase (Postgres 17); über die REST-Schnittstelle lässt es sich nicht nutzen.
 - `record_usage` hat RLS ohne Richtlinie und keine Rechte für Nutzer; nur der Trigger schreibt dort. Der Security
   Advisor meldet dafür „RLS enabled, no policy“; das ist beabsichtigt.
 - Funktionen mit `security definer` setzen `search_path = ''` und sind nur für die Rollen ausführbar, die sie brauchen.
@@ -50,7 +51,7 @@ verworfen werden, ändert ein erneuter Upload derselben Daten weder `updated_at`
 Der Trigger `records_usage` führt pro Account einen Zähler in `record_usage`, statt bei jedem Schreiben alle Zeilen zu
 summieren.
 
-- **Gezählt** wird pro Zeile die Textlänge von `data` und `id` plus 100 Byte, damit viele winzige Zeilen die Grenze
+- **Gezählt** wird pro Zeile die Länge von `data` (als Text) und `id` in Byte plus 100 Byte, damit viele winzige Zeilen die Grenze
   nicht umgehen.
 - **Grenze** 20 MiB. Schreiben, das den Zähler erhöht und darüber führt, scheitert mit `storage quota exceeded`;
   Verkleinern geht immer.

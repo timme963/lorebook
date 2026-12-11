@@ -1,6 +1,6 @@
 # 0002 – Lokal zuerst, Account optional
 
-Status: Accepted
+Status: Accepted · 2026-11-15
 
 ## Kontext
 

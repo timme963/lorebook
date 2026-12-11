@@ -1,7 +1,7 @@
 # Mitwirken
 
-Wie man an Lorebook entwickelt und Änderungen einbringt. Wie die App aufgebaut ist, steht in der
-[Dokumentation](docs/README.md), Kapitel 1, 5 und 6 zuerst.
+Für alle, die an Lorebook entwickeln: einrichten, ändern, testen und eine Änderung bis zum Release bringen. Wie die
+App aufgebaut ist, steht in der [Dokumentation](docs/README.md), Kapitel 1, 4 und 6 zuerst.
 
 ## Einrichten
 
@@ -18,10 +18,12 @@ Wie man an Lorebook entwickelt und Änderungen einbringt. Wie die App aufgebaut 
 npm run dev              # http://localhost:5173
 npm test                 # Unit-Tests (Vitest)
 npm run test:e2e         # Browser-Tests (Playwright)
-npm run check            # Typen, ESLint, Prettier, Lizenzen, Doku-Links – derselbe Befehl wie in der CI
+npm run check            # Typen, ESLint, Prettier (auch Doku), Lizenzen, Doku-Links – derselbe Befehl wie in der CI
 npm run format           # Code formatieren (Prettier)
 npm run licenses         # THIRD-PARTY-NOTICES.md neu erzeugen
-npm run docs:check       # nur die Links der Doku prüfen
+npm run docs:links       # Links und Anker der Doku prüfen
+npm run docs:impact      # welche Doku eine Änderung betreffen kann
+npm run docs:pdf         # Doku als PDF in docs/, rendert dabei jedes Diagramm
 npm run build
 npm run android:sync     # Build in das Android-Projekt übernehmen
 npm run android:open     # Android Studio öffnen
@@ -37,8 +39,8 @@ Icons: Quellen in `assets/`, erzeugt mit `npx @capacitor/assets generate --andro
 2. Commits im Stil von Conventional Commits auf Englisch (`fix(sync): …`); die Nachricht erklärt das Warum.
 3. Jeder Pull Request hebt die Version genau einmal an: `npm version X.Y.Z --no-git-tag-version` (SemVer: Feature
    Minor, Fix Patch).
-4. Pull Request gegen `main`. Gemergt wird erst, wenn die Checks `secrets`, `e2e` und `apk` grün sind; `main` ist
-   geschützt.
+4. Pull Request gegen `main`; gemergt wird, wenn die Pflicht-Checks grün sind
+   ([Pipeline](docs/architecture/07-verteilungssicht.md#pipeline)).
 5. Nach dem Merge ausliefern ([Betrieb](docs/betrieb/README.md#ausliefern)) und den Release-Tag setzen.
 
 ## Release
@@ -92,5 +94,10 @@ Demo-Kapitel muss weiter gültig sein (Unit-Test „akzeptiert das Demo-Kapitel�
 Die Doku beschreibt den aktuellen Stand und ändert sich mit dem Code im selben Pull Request: sichtbares Verhalten in der
 Hilfe der App (`src/pages/Help.tsx`), Aufbau und Abläufe unter `docs/architecture/`, Betrieb unter `docs/betrieb/`,
 grundsätzliche Entscheidungen als neuer ADR unter `docs/adr/`. Code-Kommentare verweisen auf Abschnitte der Doku wie
-`docs/architecture/06-laufzeitsicht.md#synchronisierung`; `npm run docs:check` meldet, wenn ein Link oder Anker nicht
+`docs/architecture/06-laufzeitsicht.md#synchronisierung`; `npm run docs:links` meldet, wenn ein Link oder Anker nicht
 mehr stimmt.
+
+Welche Dokumente eine Änderung betreffen kann, sagt `npm run docs:impact` anhand von
+[`docs/impact-map.json`](docs/impact-map.json); im Pull Request erscheinen die Hinweise am Lauf. Die Vorlage für Pull
+Requests fragt im Abschnitt „Doku“, was aktualisiert wurde oder warum nichts nötig ist. Kommt ein neuer Baustein dazu,
+bekommt er eine Zeile in der Map.

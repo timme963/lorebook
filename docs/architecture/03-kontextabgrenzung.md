@@ -1,5 +1,8 @@
 # 3 Kontextabgrenzung
 
+Für Entwickler: mit wem Lorebook Daten austauscht und auf welchem Weg. Die Eigenheiten je Partner stehen auf den
+Schnittstellen-Seiten.
+
 ## Überblick
 
 ```mermaid
@@ -24,14 +27,14 @@ Stellen, an denen Daten es verlassen.
 
 ## Partner
 
-| Partner                    | Was fließt                                                                                   | Weg                                                   | Details                                               |
-| -------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------- |
-| Lernende                   | Kursmaterial (PDF, bleibt lokal), Antworten, Bewertungen                                     | Oberfläche                                            | Hilfe in der App                                      |
-| KI-Chat                    | Prompt und PDF hin, Kapitel als JSON zurück                                                  | Zwischenablage: Lernende kopieren in beide Richtungen | [KI-Chats](schnittstellen/ki-chats.md)                |
-| Supabase                   | E-Mail und Passwort; Kopie von Kursen, Kapiteln, Karten und Fortschritt                      | HTTPS (Auth-API, PostgREST)                           | [Supabase](schnittstellen/supabase.md)                |
-| Cloudflare Pages           | die App selbst; in der Android-App nur `version.json` und die APK                            | HTTPS                                                 | [Verteilungssicht](07-verteilungssicht.md)            |
-| Sprachdienste              | Text zum Vorlesen, Aufnahme zur Erkennung; bei Online-Stimmen bzw. Erkennung an den Anbieter | Web Speech API bzw. Capacitor-Plugins                 | [Sprache](08-querschnittliche-konzepte.md#vorlesen-und-spracheingabe) |
-| GitHub (nur Entwicklung)   | Quellcode, CI, gebaute APK                                                                   | `git`, `gh`                                           | [Verteilungssicht](07-verteilungssicht.md#pipeline)   |
+| Partner                  | Was fließt                                                                                   | Weg                                                   | Details                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------- |
+| Lernende                 | Kursmaterial (PDF, bleibt lokal), Antworten, Bewertungen                                     | Oberfläche                                            | Hilfe in der App                                                      |
+| KI-Chat                  | Prompt und PDF hin, Kapitel als JSON zurück                                                  | Zwischenablage: Lernende kopieren in beide Richtungen | [KI-Chats](schnittstellen/ki-chats.md)                                |
+| Supabase                 | E-Mail und Passwort; Kopie von Kursen, Kapiteln, Karten und Fortschritt                      | HTTPS (Auth-API, PostgREST)                           | [Supabase](schnittstellen/supabase.md)                                |
+| Cloudflare Pages         | die App selbst; in der Android-App nur `version.json` und die APK                            | HTTPS                                                 | [Verteilungssicht](07-verteilungssicht.md)                            |
+| Sprachdienste            | Text zum Vorlesen, Aufnahme zur Erkennung; bei Online-Stimmen bzw. Erkennung an den Anbieter | Web Speech API bzw. Capacitor-Plugins                 | [Sprache](08-querschnittliche-konzepte.md#vorlesen-und-spracheingabe) |
+| GitHub (nur Entwicklung) | Quellcode, CI, gebaute APK                                                                   | `git`, `gh`                                           | [Verteilungssicht](07-verteilungssicht.md#pipeline)                   |
 
 **KI-Chats** sind eine Schnittstelle ohne Technik: Lorebook schickt nichts an einen Anbieter, sondern formuliert
 Prompts so, dass jedes gängige Modell ein Kapitel im erwarteten Format liefert, und repariert beim Einfügen die
