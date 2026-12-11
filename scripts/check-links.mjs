@@ -71,11 +71,25 @@ function anchorsOf(file) {
 
 /** @param {string} from file the link appears in @param {string} target @returns {string | undefined} error */
 function checkTarget(from, target) {
-  const [path = '', anchor] = decodeURIComponent(target).split('#');
+  /** @type {string} */
+  let decoded;
+  try {
+    decoded = decodeURIComponent(target);
+  } catch {
+    return 'malformed link';
+  }
+  const [path = '', anchor] = decoded.split('#');
   const file = path ? resolve(dirname(from), path) : from;
   if (!existsSync(file)) return `missing file ${path}`;
   if (anchor && file.endsWith('.md') && !anchorsOf(file).has(anchor)) return `missing heading #${anchor}`;
   return undefined;
+}
+
+// a missing document root would otherwise pass as "no broken links"
+const missingRoots = DOC_PATHS.filter((p) => !existsSync(join(ROOT, p)));
+if (missingRoots.length > 0) {
+  console.error(`Documentation not found: ${missingRoots.join(', ')}`);
+  process.exit(1);
 }
 
 /** @returns {Link[]} */

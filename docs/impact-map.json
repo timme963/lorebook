@@ -1,0 +1,55 @@
+[
+  {
+    "source": "src/lib/sync.ts",
+    "docs": ["docs/architecture/06-laufzeitsicht.md", "docs/architecture/schnittstellen/supabase.md"]
+  },
+  {
+    "source": "src/lib/db.ts",
+    "docs": ["docs/architecture/05-bausteinsicht.md", "docs/architecture/06-laufzeitsicht.md"]
+  },
+  {
+    "source": "src/lib/supabase.ts",
+    "docs": ["docs/architecture/schnittstellen/supabase.md", "docs/architecture/08-querschnittliche-konzepte.md"]
+  },
+  {
+    "source": "supabase/migrations/**",
+    "docs": [
+      "docs/architecture/05-bausteinsicht.md",
+      "docs/architecture/schnittstellen/supabase.md",
+      "docs/architecture/08-querschnittliche-konzepte.md",
+      "src/pages/Legal.tsx"
+    ]
+  },
+  { "source": "src/lib/schema.ts", "docs": ["docs/architecture/schnittstellen/ki-chats.md"] },
+  { "source": "src/lib/prompts.ts", "docs": ["docs/architecture/schnittstellen/ki-chats.md"] },
+  { "source": "src/lib/math.ts", "docs": ["docs/architecture/schnittstellen/ki-chats.md"] },
+  {
+    "source": "src/lib/importer.ts",
+    "docs": ["docs/architecture/schnittstellen/ki-chats.md", "docs/architecture/06-laufzeitsicht.md"]
+  },
+  { "source": "src/lib/courses.ts", "docs": ["docs/architecture/06-laufzeitsicht.md"] },
+  { "source": "src/lib/srs.ts", "docs": ["docs/architecture/06-laufzeitsicht.md"] },
+  { "source": "src/lib/exam.ts", "docs": ["docs/architecture/06-laufzeitsicht.md"] },
+  { "source": "src/lib/share.ts", "docs": ["docs/architecture/06-laufzeitsicht.md"] },
+  { "source": "src/lib/backup.ts", "docs": ["docs/architecture/06-laufzeitsicht.md"] },
+  { "source": "src/lib/reminders.ts", "docs": ["docs/architecture/06-laufzeitsicht.md"] },
+  { "source": "src/lib/speech.ts", "docs": ["docs/architecture/08-querschnittliche-konzepte.md"] },
+  { "source": "src/lib/voiceAnswer.ts", "docs": ["docs/architecture/08-querschnittliche-konzepte.md"] },
+  { "source": "src/lib/config.ts", "docs": ["docs/architecture/08-querschnittliche-konzepte.md"] },
+  {
+    "source": ".env.example",
+    "docs": ["docs/architecture/08-querschnittliche-konzepte.md", "docs/betrieb/README.md"]
+  },
+  { "source": "src/pages/**", "docs": ["src/pages/Help.tsx"] },
+  { "source": "src/components/**", "docs": ["src/pages/Help.tsx"] },
+  { "source": ".github/workflows/**", "docs": ["docs/architecture/07-verteilungssicht.md"] },
+  {
+    "source": "scripts/fetch-apk.mjs",
+    "docs": ["docs/architecture/07-verteilungssicht.md", "docs/betrieb/README.md"]
+  },
+  { "source": "scripts/copy-apk.mjs", "docs": ["docs/betrieb/README.md"] },
+  { "source": "scripts/setup-signing.sh", "docs": ["docs/betrieb/README.md"] },
+  { "source": "android/**", "docs": ["docs/architecture/07-verteilungssicht.md"] },
+  { "source": "capacitor.config.ts", "docs": ["docs/architecture/07-verteilungssicht.md"] },
+  { "source": "vite.config.ts", "docs": ["docs/architecture/07-verteilungssicht.md"] }
+]
