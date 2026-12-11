@@ -18,17 +18,17 @@ const [runId, runNumber] = run([
   repo,
   '-w',
   'android.yml',
-  // pull requests run the same workflow but build no APK
   '-b',
   'main',
   '-s',
   'success',
   '-L',
-  '1',
+  '20',
   '--json',
-  'databaseId,number',
+  'databaseId,number,event',
+  // pull requests build no APK, and a fork's pull request from its own "main" also counts as branch main
   '--jq',
-  '.[0] | "\\(.databaseId) \\(.number)"',
+  '[.[] | select(.event != "pull_request")] | first // empty | "\\(.databaseId) \\(.number)"',
 ]).split(' ');
 if (!runId) throw new Error('No successful Android build found.');
 rmSync('release', { recursive: true, force: true });
