@@ -16,7 +16,8 @@
     "lint": "eslint .",
     "licenses": "node scripts/licenses.mjs",
     "licenses:check": "node scripts/licenses.mjs --check",
-    "check": "tsc --noEmit && eslint . && prettier --check src scripts e2e playwright.config.ts && npm run licenses:check",
+    "docs:check": "node scripts/check-docs.mjs",
+    "check": "tsc --noEmit && eslint . && prettier --check src scripts e2e playwright.config.ts && npm run licenses:check && npm run docs:check",
     "prepare": "git config core.hooksPath .githooks",
     "test:e2e": "playwright test"
   },
