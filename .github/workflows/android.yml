@@ -48,12 +48,37 @@ jobs:
       - name: Browser tests
         run: npm run test:e2e
 
+      # rendering the PDF fails on a broken link or a Mermaid diagram that does not parse
+      - name: Documentation as PDF
+        run: npm run docs:pdf
+        env:
+          DOCS_PDF_BROWSER: chromium
+
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-traces
           path: test-results/
           retention-days: 7
+
+  docs-impact:
+    # advisory: names the documents a pull request may affect, never blocks the merge
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Documentation impact
+        run: npm run docs:impact
+        env:
+          TARGET_BRANCH: ${{ github.base_ref }}
 
   apk:
     needs: [secrets, e2e]

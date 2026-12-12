@@ -148,6 +148,7 @@ db.version(2)
 // ---------- Change timestamps for sync ----------
 // Every local change gets _ts (ms). On sync the higher _ts wins.
 // Transactions that apply server data are marked __remote and do not stamp.
+// Details: docs/architecture/06-laufzeitsicht.md#änderungszeitstempel
 
 type Tx = { __remote?: boolean; storeNames: string[]; table: (n: string) => { put: (v: unknown) => unknown } };
 const changeListeners = new Set<() => void>();

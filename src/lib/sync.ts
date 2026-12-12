@@ -5,10 +5,13 @@ import { requireSupabase, supabase } from './supabase';
 
 // Local first: IndexedDB stays the primary store. Sync reconciles rows with the table public.records.
 // Conflicts: the higher change timestamp _ts wins (enforced server-side by a trigger as well).
+// Triggers, steps and failure paths: docs/architecture/06-laufzeitsicht.md#synchronisierung
 
 const PK: Record<SyncTable, string> = { courses: 'id', chapters: 'id', cards: 'id', meta: 'key' };
 const CHUNK = 200;
 const PAGE = 500;
+// a row becomes visible at commit, later than its updated_at:
+// docs/architecture/schnittstellen/supabase.md#abholen-nach-updated_at
 const PULL_OVERLAP_MS = 2 * 60 * 1000;
 
 export interface SyncStatus {

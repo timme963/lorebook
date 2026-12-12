@@ -8,7 +8,7 @@ export const supabase: SupabaseClient | null = CONFIG.supabase
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        // sign-in with a code from the email instead of a link – also works in the installed app
+        // the confirmation link only confirms the address; sign-in is always by password, also in the installed app
         detectSessionInUrl: false,
       },
     })
