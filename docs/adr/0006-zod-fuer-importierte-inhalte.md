@@ -9,28 +9,23 @@ nicht, Verweise zeigen ins Leere. Die Struktur ist tief verschachtelt und hat dr
 Fehler müssen so genau benannt werden, dass das Modell sie per Korrektur-Prompt beheben kann, auf Deutsch oder
 Englisch. Dieselbe Struktur braucht der übrige Code als TypeScript-Typen.
 
+## Betrachtete Optionen
+
+| Option                                                                         | Vorteile                                                                                                                                                          | Nachteile                                                                                       |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **zod-Schema als einzige Definition** ([`schema.ts`](../../src/lib/schema.ts)) | Prüfung und Typ aus einer Quelle; Fehlerpfade wie `chapter.posttest[3].correct` gehen direkt in den Korrektur-Prompt; Regeln über mehrere Felder stehen am Schema | Laufzeit-Abhängigkeit im Bundle; die Sprache der Meldungen muss vor jedem Import gesetzt werden |
+| Handgeschriebene Type Guards                                                   | keine Abhängigkeit                                                                                                                                                | doppelte Definition neben den Typen; schlechtere Meldungen                                      |
+| JSON Schema mit ajv                                                            | Standardformat, auch für andere Werkzeuge lesbar                                                                                                                  | Typen müssen getrennt erzeugt werden; Meldungen eignen sich schlecht für Lernende               |
+| Nur ein Typ-Cast                                                               | kein Code                                                                                                                                                         | Fehler zeigen sich erst später als Absturz in der Oberfläche                                    |
+
 ## Entscheidung
 
-- Das Format ist einmal als zod-Schema definiert ([`schema.ts`](../../src/lib/schema.ts)).
-- Das Schema prüft an der Grenze, beim Import von Kapiteln, geteilten Kursen und Zusammenfassungen.
-- Die TypeScript-Typen entstehen daraus per `z.infer`.
-- Fehlermeldungen kommen aus den Sprachpaketen von zod und eigenen Texten in der Sprache der Oberfläche.
-
-## Begründung
-
-- Eine Quelle für Prüfung und Typ, die nicht auseinanderlaufen können.
-- Fehlerpfade wie `chapter.posttest[3].correct` gehen unverändert in den Korrektur-Prompt.
-- Regeln über mehrere Felder (zeigt `correct` auf eine vorhandene Option?) stehen direkt am Schema.
-
-## Verworfene Alternativen
-
-- Handgeschriebene Type Guards: doppelte Definition neben den Typen, schlechtere Meldungen.
-- JSON Schema mit ajv: Typen müssten getrennt erzeugt werden, die Meldungen eignen sich schlechter für Lernende.
-- Nur ein Typ-Cast: Fehler zeigten sich erst später als Absturz in der Oberfläche.
+zod. Die Daten sind nicht vertrauenswürdig und tief verschachtelt; nur mit dem Schema bekommen Typ, Prüfung und
+verständliche Meldung dieselbe Quelle. Geprüft wird an der Grenze: beim Import von Kapiteln, geteilten Kursen und
+Zusammenfassungen.
 
 ## Konsequenzen
 
-- zod ist eine Laufzeit-Abhängigkeit im Bundle.
 - Schema, Prompts und `FORMAT_VERSION` ändern sich nur gemeinsam.
-- Weil die Sprache zur Laufzeit wechseln kann, setzt jeder Import vorher die Sprache der Meldungen.
-- Neu bewerten, wenn das Format so klein würde, dass eine Bibliothek sich nicht mehr lohnt.
+- Die Fehlermeldungen folgen der Sprache der Oberfläche, auch nach einem Wechsel zur Laufzeit.
+- Neu bewerten, wenn das Format so klein würde, dass sich eine Bibliothek nicht mehr lohnt.

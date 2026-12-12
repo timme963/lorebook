@@ -8,34 +8,26 @@ Der optionale Sync ([ADR 0002](0002-lokal-zuerst.md)) braucht Accounts und einen
 Account zugreifen darf. Ein Entwickler betreut Lorebook in seiner Freizeit; ein eigener Server müsste trotzdem
 gehostet, aktualisiert und überwacht werden. Die Daten sollen in der EU liegen, und der Betrieb soll nichts kosten.
 
+## Betrachtete Optionen
+
+| Option                                                  | Vorteile                                                                                                                                                   | Nachteile                                                                                                    |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Supabase (Auth und Postgres, direkt aus dem Client)** | kein eigener Server; Row Level Security setzt den Zugriff in der Datenbank durch, auch bei öffentlichem Key; kostenloser Tarif mit Rechenzentrum in der EU | die Sicherheit hängt vollständig an RLS und Rechten; Serverlogik nur als SQL; Grenzen des kostenlosen Tarifs |
+| Eigener API-Server                                      | volle Kontrolle über Logik und Fehlerbehandlung; Geheimnisse bleiben auf dem Server                                                                        | Hosting, Updates und Überwachung; laufende Kosten; Bereitschaft für ein Freizeitprojekt                      |
+| Firebase                                                | ausgereiftes SDK mit Offline-Cache; großzügiger kostenloser Tarif                                                                                          | eigene Regelsprache und Dokumentendatenbank statt SQL; stärkere Bindung an einen Anbieter                    |
+| Selbst gehostetes Backend wie PocketBase                | keine Bindung an einen Anbieter; günstig                                                                                                                   | braucht wieder einen eigenen Server; Betrieb und Backups selbst                                              |
+
 ## Entscheidung
 
-- Supabase stellt Anmeldung (Supabase Auth) und Datenbank (Postgres über PostgREST); der Client spricht beide direkt
-  an.
-- Regeln, die sonst ein Server durchsetzen würde, liegen in der Datenbank: Row Level Security für den Zugriff, Trigger
-  für Konflikte und Speichergrenze, eine Funktion zum Löschen des eigenen Accounts.
-- Das Projekt liegt in Frankfurt im kostenlosen Tarif; das Schema steht als Migrationen im Repository.
-
-## Begründung
-
-- Kein eigener Server, also nichts zu hosten oder zu patchen.
-- Postgres mit RLS lässt die Datenbank selbst durchsetzen, dass jeder nur seine Zeilen sieht, auch bei öffentlichem
-  Key.
-- Kostenloser Tarif, Rechenzentrum in der EU, Auftragsverarbeitungsvertrag verfügbar.
-- Das Schema ist gewöhnliches SQL und ließe sich auf ein anderes Postgres mitnehmen.
-
-## Verworfene Alternativen
-
-- Eigener API-Server: Hosting, Updates und Überwachung für ein Freizeitprojekt.
-- Firebase: eigene Regelsprache und Dokumentendatenbank statt SQL, stärkere Bindung an einen Anbieter.
-- Selbst gehostetes Backend wie PocketBase: braucht wieder einen eigenen Server.
+Supabase. Es ist die einzige Option ohne eigenen Server, die Zugriffsregeln in SQL ausdrückt; das Schema bleibt
+gewöhnliches Postgres, steht als Migrationen im Repository und ließe sich mitnehmen.
 
 ## Konsequenzen
 
-- Die Sicherheit hängt vollständig an RLS und Rechten; jede Schemaänderung muss sie mitprüfen
+- Jede Schemaänderung prüft RLS und Rechte mit
   ([Supabase](../architecture/schnittstellen/supabase.md#zugriff-und-schlüssel)).
-- Serverlogik gibt es nur als SQL-Trigger und -Funktionen.
-- Die Grenzen des kostenlosen Tarifs gelten: Pausieren, 500 MB, keine Backups, eingeschränkter Mailversand
+- Regeln wie „neuerer Stand gewinnt“ und die Speichergrenze sind Trigger in der Datenbank.
+- Es gelten die Grenzen des kostenlosen Tarifs, darunter Pausieren und eingeschränkter Mailversand
   ([Kapitel 2](../architecture/02-randbedingungen.md#kosten-und-tarife)).
 - Neu bewerten, wenn die Nutzerzahl den kostenlosen Tarif sprengt oder Serverlogik nötig wird, die sich nicht in SQL
   fassen lässt.

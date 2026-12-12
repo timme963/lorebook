@@ -9,35 +9,24 @@ Sprachmodell. Aufrufe über eine API kosten pro Anfrage und brauchen einen Schl�
 Chat-Abo oder einen kostenlosen Chat-Zugang, aber keinen API-Zugang. Lorebook soll weder Lernende noch Betreiber etwas
 kosten, und Kursmaterial soll nicht über Server des Betreibers laufen.
 
+## Betrachtete Optionen
+
+| Option                                         | Vorteile                                                                                                                      | Nachteile                                                                                           |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Prompts für den eigenen Chat der Lernenden** | keine laufenden Kosten und keine Schlüssel; kein Backend für die Erzeugung; das PDF geht nur an den selbst gewählten Anbieter | mehr Handarbeit; Qualität hängt am gewählten Modell; der Import muss Modellfehler reparieren        |
+| KI-API über einen eigenen Server               | ein Klick statt Kopieren; einheitliches Modell und Format                                                                     | Kosten wachsen mit jeder Nutzung; Server und Schlüssel nötig; PDFs laufen über eigene Infrastruktur |
+| API-Schlüssel der Lernenden in der App         | keine Kosten für den Betreiber; kein Kopieren                                                                                 | die meisten haben keinen API-Zugang; ein Schlüssel im Browser ist schlecht geschützt                |
+| Lokales Modell im Browser                      | Daten bleiben auf dem Gerät; keine Kosten                                                                                     | zu schwach für lange PDFs; großer Download                                                          |
+
 ## Entscheidung
 
-- Lorebook ruft kein Sprachmodell auf, weder vom Client noch von einem Server.
-- Die App liefert fertige Prompts: Gliederung, Prompt A zum Erzeugen eines Kapitels, Prompt B zum Prüfen, dazu
-  Korrektur- und Zusammenfassungs-Prompts.
-- Lernende nutzen sie mit ihrem PDF im Chat ihrer Wahl und fügen die Antwort als JSON ein; die App prüft und repariert
-  sie.
-
-## Begründung
-
-- Keine laufenden Kosten und keine Schlüssel, die verwaltet oder geschützt werden müssen.
-- Kein Backend für die Erzeugung; die App bleibt eine statische Website.
-- Das PDF geht nur an den Anbieter, den die Lernenden selbst gewählt haben, zu dessen Bedingungen.
-- Lernende nutzen das stärkste Modell, das ihnen zur Verfügung steht; bessere Modelle wirken sofort, ohne Änderung an
-  Lorebook.
-
-## Verworfene Alternativen
-
-- Server ruft eine KI-API auf: Kosten wachsen mit jeder Nutzung, Server und Schlüssel nötig, PDFs liefen über eigene
-  Infrastruktur.
-- Eigener API-Schlüssel der Lernenden in der App: Die meisten haben keinen, und ein Schlüssel im Browser ist schlecht
-  geschützt.
-- Lokales Modell im Browser: zu schwach für lange PDFs und ein großer Download.
+Prompts für den eigenen Chat. Nur diese Option kostet niemanden etwas und braucht weder Server noch Schlüssel; die
+Handarbeit gleicht ein Import aus, der die typischen Fehler der Modelle selbst repariert.
 
 ## Konsequenzen
 
-- Mehr Handarbeit: Prompt kopieren, PDF hochladen, Antwort zurückkopieren, für geprüfte Inhalte ein zweiter Chat.
-- Der Import muss die typischen Fehler der Modelle abfangen ([KI-Chats](../architecture/schnittstellen/ki-chats.md)),
-  und Prompts, Schema und Formatversion müssen zusammenpassen.
-- Die Qualität hängt am gewählten Modell. Zitat und Seite pro Frage, Prompt B und das Bearbeiten in der App gleichen
-  das aus.
+- Prompts, Schema und Formatversion müssen zusammenpassen
+  ([KI-Chats](../architecture/schnittstellen/ki-chats.md#format)).
+- Die Qualität sichern Zitat und Seite pro Frage, Prompt B in einem zweiten Chat und das Bearbeiten in der App.
+- Abgeschnittene Antworten setzen Lernende im Chat fort.
 - Neu bewerten, wenn Lernende günstig an API-Zugänge kommen oder Browser leistungsfähige Modelle mitbringen.

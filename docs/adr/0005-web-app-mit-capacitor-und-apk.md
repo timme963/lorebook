@@ -8,35 +8,26 @@ Lernende nutzen PC, Android-Handys und iPhones. Ein Entwickler betreut alles. Au
 Erinnerung an fällige Karten kommen, ohne dass dafür ein Server Push-Nachrichten verschickt. Der Play Store verlangt
 ein Entwicklerkonto, prüft jede Version und bringt laufende Pflichten mit sich.
 
+## Betrachtete Optionen
+
+| Option                                                                                               | Vorteile                                                                                                                         | Nachteile                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Web-App (React, TypeScript, Vite) als PWA, für Android in Capacitor, APK über die eigene Website** | eine Codebasis für alle Plattformen; lokale Erinnerungen ohne Push-Server; ein Update ist ohne Store-Prüfung in Minuten verteilt | Android muss Apps aus dem Browser zulassen; Updates installieren Lernende von Hand; der Signierschlüssel darf nie verloren gehen |
+| Native Android-App                                                                                   | beste Einbindung ins System                                                                                                      | zweite Codebasis neben der Web-App                                                                                               |
+| Dieselbe App über den Play Store                                                                     | Installation und Updates wie gewohnt                                                                                             | Entwicklerkonto, Prüfung jeder Version, laufende Richtlinienpflichten                                                            |
+| Nur PWA, auch auf Android                                                                            | keine APK, kein Schlüssel                                                                                                        | keine verlässliche tägliche Erinnerung ohne Push-Server                                                                          |
+| React Native oder Flutter                                                                            | native Oberfläche auf Android und iOS                                                                                            | eigene Oberfläche neben der Web-App                                                                                              |
+
 ## Entscheidung
 
-- Eine Web-App (React, TypeScript, Vite), installierbar als PWA auf PC und iPhone.
-- Für Android derselbe Build in Capacitor, ergänzt um Plugins für lokale Benachrichtigungen, Sprachausgabe und
-  -erkennung, Teilen und Dateien.
-- Die CI baut und signiert die APK; `npm run deploy` legt sie mit `version.json` auf die Website, und die App weist
-  selbst auf Updates hin. Kein Play Store, keine native iOS-App.
-
-## Begründung
-
-- Eine Codebasis für alle Plattformen.
-- Lokale Benachrichtigungen zu einer festen Uhrzeit braucht es nativ; das Web kann sie ohne Push-Server nicht
-  zuverlässig planen.
-- Die Website als Quelle braucht kein Store-Konto und keine Prüfung, ein Update ist in Minuten verteilt.
-
-## Verworfene Alternativen
-
-- Native Android-App: zweite Codebasis.
-- Play Store: Entwicklerkonto, Prüfung und Richtlinienpflichten ohne Nutzen bei wenigen Nutzern.
-- Nur PWA auch auf Android: keine verlässliche tägliche Erinnerung.
-- React Native oder Flutter: eigene Oberfläche neben der Web-App.
+Web-App mit Capacitor und APK über die eigene Website. Sie hält eine Codebasis und bringt trotzdem die tägliche
+Erinnerung; ein Store lohnt sich bei wenigen Nutzern nicht. Auf dem iPhone bleibt es bei der PWA.
 
 ## Konsequenzen
 
-- Die Installation verlangt, dass Android Apps aus dem Browser zulässt; Updates installieren Lernende von Hand über
-  den Hinweis in der App.
-- Der Signierschlüssel darf nie verloren gehen, sonst lässt sich keine neue Version über die installierte
-  installieren. Er liegt auf dem Entwicklerrechner und als GitHub-Secret, weil die CI die APK baut
-  ([Betrieb](../betrieb/README.md#einrichtung-einer-installation)). Der Zugang zu
-  Cloudflare bleibt dagegen auf dem Entwicklerrechner, weil das Ausliefern dort stattfindet.
-- Die Build-Nummer der App ist die Laufnummer der CI ([Versionen](../architecture/07-verteilungssicht.md#versionen)).
+- Der Signierschlüssel liegt auf dem Entwicklerrechner und als GitHub-Secret, weil die CI die APK baut; der Zugang zu
+  Cloudflare bleibt auf dem Entwicklerrechner, weil dort ausgeliefert wird
+  ([Betrieb](../betrieb/README.md#einrichtung-einer-installation)).
+- Die App weist selbst auf Updates hin; ihre Build-Nummer ist die Laufnummer der CI
+  ([Versionen](../architecture/07-verteilungssicht.md#versionen)).
 - Neu bewerten, wenn die Nutzerzahl einen Store rechtfertigt oder eine iOS-App nötig wird.
