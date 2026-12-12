@@ -1,8 +1,7 @@
 // @ts-check
-// Lists the documents a change may affect: every rule in docs/impact-map.json whose source pattern matches a changed
-// file names documents to assess. Advisory only, because only a person can tell whether a change needs a document
-// update; in GitHub Actions the hints appear as notices on the pull request. A mapped document that does not exist
-// fails the run, so the map cannot silently fall behind a renamed file.
+// Lists the documents a change may affect, from the rules in docs/impact-map.json. Advisory only: whether a change
+// needs a document update is a judgement call; in GitHub Actions the hints appear as notices on the pull request.
+// Fails only on a broken map: a rule whose source matches no file, or a document that does not exist.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -51,6 +50,13 @@ const rules = readMap();
 const missingDocs = [...new Set(rules.flatMap((rule) => rule.docs))].filter((doc) => !existsSync(join(ROOT, doc)));
 if (missingDocs.length > 0) {
   console.error(`${MAP_FILE} names documents that do not exist:\n${missingDocs.join('\n')}`);
+  process.exit(1);
+}
+
+const tracked = git(['ls-files']).split('\n');
+const deadSources = rules.map((rule) => rule.source).filter((source) => !tracked.some((f) => toRegExp(source).test(f)));
+if (deadSources.length > 0) {
+  console.error(`${MAP_FILE} has sources that match no file:\n${deadSources.join('\n')}`);
   process.exit(1);
 }
 

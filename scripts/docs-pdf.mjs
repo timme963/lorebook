@@ -1,7 +1,7 @@
-// Builds docs/<app>-dokumentation.pdf from all Markdown docs plus, if present, the C4 model and the third-party
-// notices, printed by the installed Edge.
-// Usage: npm run docs:pdf   (DOCS_PDF_BROWSER=chrome prints with Chrome instead)
-// Links between the docs become jumps inside the PDF; a link to a missing file or heading aborts the run.
+// @ts-check
+// Builds the PDF named in OUTPUT from all Markdown docs plus, if present, the C4 model and the third-party notices.
+// Usage: npm run docs:pdf; prints with the installed Edge, DOCS_PDF_BROWSER=chrome or =chromium (Playwright) instead.
+// Links between the docs become jumps inside the PDF; a broken link or a Mermaid diagram that does not parse aborts.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
@@ -33,7 +33,6 @@ const CHAPTERS = [
   { title: 'Architekturentscheidungen', dir: 'docs/adr', ownIds: true },
   { title: 'Specs', dir: 'docs/specs', ownIds: true },
 ];
-// Neutral print layout without corporate branding: black text, grey boxes, plain blue links.
 const FONT = 'Helvetica, Arial, sans-serif';
 const COLORS = { heading: '#1a1a1a', link: '#1a4fbf', box: '#eeeeee', boxBorder: '#a6a6a6', code: '#f4f4f4' };
 const MERMAID_CONFIG = {
@@ -82,7 +81,7 @@ function repoWebUrl() {
 }
 
 const REPO_URL = repoWebUrl();
-const ON_GITHUB = new URL(REPO_URL).hostname === 'github.com';
+const ON_GITHUB = /^https:\/\/github\.com\//.test(REPO_URL);
 
 // Same algorithm as the hosting platform's heading anchors, so links written for it resolve here too.
 // GitLab collapses repeated hyphens ("a – b" becomes "a-b"), GitHub keeps them ("a--b").
@@ -115,7 +114,7 @@ function analyze(path) {
     let slug = base;
     for (let n = 1; slugs.has(slug); n++) slug = `${base}-${n}`;
     slugs.add(slug);
-    token.slug = slug;
+    /** @type {import('marked').Tokens.Heading & { slug?: string }} */ (token).slug = slug;
     if (token.depth === 1 && !hasTitle) {
       title = text;
       hasTitle = true;
@@ -186,6 +185,7 @@ function renderDocument(path, chapter) {
 
   const renderer = new Marked({ gfm: true }).use({
     renderer: {
+      /** @param {import('marked').Tokens.Heading & { slug: string }} token */
       heading({ tokens: inline, depth, slug }) {
         const anchor = `${id}--${slug}`;
         const html = this.parser.parseInline(inline);
@@ -253,13 +253,16 @@ function renderModelAppendix() {
   return `<section class="chapter" id="${MODEL_SECTION_ID}">\n<h1>Anhang: C4-Modell</h1>\n${parts.join('')}</section>\n`;
 }
 
-// The notices are a column-aligned plain-text file, so they are printed verbatim instead of reflowed.
+// A Markdown file is rendered like the docs; a column-aligned plain-text file is printed verbatim, not reflowed.
 function renderNoticesAppendix() {
   const text = readFileSync(join(ROOT, NOTICES_FILE), 'utf8');
   tocEntries.push({ level: 1, number: '', text: 'Anhang: Third-Party-Notices', id: NOTICES_SECTION_ID });
+  const body = NOTICES_FILE.endsWith('.md')
+    ? markdown.parse(text, { async: false })
+    : `<pre class="notices">${escapeHtml(text)}</pre>\n`;
   return (
     `<section class="chapter" id="${NOTICES_SECTION_ID}">\n<h1>Anhang: Third-Party-Notices</h1>\n` +
-    `<pre class="notices">${escapeHtml(text)}</pre>\n</section>\n`
+    `${body}</section>\n`
   );
 }
 
@@ -395,7 +398,8 @@ async function printWithPageNumbers(tab) {
   const missing = tocEntries.filter((entry) => !pages.has(entry.id)).map((entry) => entry.id);
   if (missing.length > 0) throw new Error(`docs:pdf: no page found for ${missing.join(', ')}`);
   await tab.evaluate((pageOf) => {
-    for (const cell of document.querySelectorAll('.toc-page')) cell.textContent = String(pageOf[cell.dataset.target]);
+    const cells = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.toc-page'));
+    for (const cell of cells) cell.textContent = String(pageOf[cell.dataset.target]);
   }, Object.fromEntries(pages));
   const pdf = await tab.pdf(options);
   const final = destinationPages(pdf);
