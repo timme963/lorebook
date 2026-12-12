@@ -52,8 +52,9 @@ in der Kapitelzeile, sodass ein angefangenes Kapitel auf einem anderen Gerät an
    höchstens 90 Tagen Abstand. Hat der Kurs einen Prüfungstermin, wird der Termin auf spätestens zwei Tage davor
    vorgezogen, bei zu knappem Termin auf einen Tag davor. Karte, Protokoll, XP und Lerntag werden in einer Transaktion
    gespeichert.
-3. **Gleiche Runde**: Ist eine Karte nach der Bewertung in weniger als einer Stunde wieder fällig („Nochmal“, bei neuen
-   Karten auch „Schwer“), kommt sie in derselben Runde nach drei anderen noch einmal.
+3. **Gleiche Runde**: Ist eine Karte nach der Bewertung in weniger als einer Stunde wieder fällig, kommt sie in
+   derselben Runde nach drei anderen noch einmal. Das gilt immer für „Nochmal“ und bei neuen oder noch lernenden Karten
+   oft auch für „Schwer“ und „Gut“, weil FSRS dort in Minuten statt Tagen plant.
 
 **Nachplanen beim Start** (`retuneSchedules`): Bei jedem App-Start und nach einer Änderung des Prüfungstermins werden
 Termine, die unter früheren, längeren Einstellungen oder ohne Prüfungstermin geplant wurden, nach vorn gezogen. Das

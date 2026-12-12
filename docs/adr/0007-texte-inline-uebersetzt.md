@@ -9,19 +9,19 @@ Demo-Kapitel, Datenschutzhinweise. Beide Sprachen schreibt derselbe Entwickler, 
 
 ## Betrachtete Optionen
 
-| Option                                                                                      | Vorteile                                                                                                              | Nachteile                                                                                                                                                    |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **`tr('Deutsch', 'English')` an der Stelle des Texts** ([`i18n.ts`](../../src/lib/i18n.ts)) | der Text steht neben dem Code, der ihn zeigt; der Compiler erzwingt beide Sprachen; keine Schlüssel, keine Bibliothek | eine dritte Sprache heißt jeden Aufruf anfassen; Übersetzen braucht Zugang zum Code; Texte außerhalb von Komponenten müssen beim Gebrauch ausgewertet werden |
-| Schlüsseldateien mit einer i18n-Bibliothek (i18next, react-intl)                            | beliebig viele Sprachen; Übersetzen ohne Code                                                                         | Schlüssel und Dateien pflegen; fehlende Übersetzungen fallen erst zur Laufzeit auf; Aufwand ohne Nutzen bei zwei Sprachen                                    |
+| Option                                                                                      | Vorteile                                                                                                                            | Nachteile                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **`tr('Deutsch', 'English')` an der Stelle des Texts** ([`i18n.ts`](../../src/lib/i18n.ts)) | der Text steht neben dem Code, der ihn zeigt; der Compiler erzwingt beide Sprachen; keine Schlüssel und keine Bibliothek zu pflegen | eine dritte Sprache heißt jeden Aufruf anfassen; Übersetzen braucht Zugang zum Code; Texte außerhalb von Komponenten müssen beim Gebrauch ausgewertet werden |
+| Schlüsseldateien mit einer i18n-Bibliothek (i18next, react-intl)                            | beliebig viele Sprachen; Übersetzen ohne Code                                                                                       | Schlüssel und Dateien pflegen; fehlende Übersetzungen fallen erst zur Laufzeit auf; Aufwand ohne Nutzen bei zwei Sprachen                                    |
 
 ## Entscheidung
 
-`tr` direkt im Code, Mehrzahl über `plural(n, …)`, lange Texte als eigene Funktion oder Komponente je Sprache. Bei
+`tr` direkt im Code, lange Texte als eigene Funktion oder Komponente je Sprache. Bei
 zwei Sprachen und einem Autor bleibt so jeder Text dort, wo er gebraucht wird, und keiner kann fehlen.
 
 ## Konsequenzen
 
-- Listen wie `STORY_STYLES()` oder `LEVEL_LABEL()` sind Funktionen statt Konstanten, damit sie die aktuelle Sprache
-  liefern; ein Sprachwechsel rendert die ganze App neu.
+- Texte außerhalb von Komponenten werden erst beim Gebrauch ausgewertet
+  ([Mehrsprachigkeit](../architecture/08-querschnittliche-konzepte.md#mehrsprachigkeit)).
 - Beide Sprachen liegen im Bundle.
 - Neu bewerten bei einer dritten Sprache: Dann lohnt sich der Umbau auf Schlüsseldateien.

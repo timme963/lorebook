@@ -54,8 +54,8 @@ vorher per Mail warnt.
 
 Ein Löschvermerk besteht aus Tabelle, Schlüssel und `_ts`. Die Schlüssel von Kursen, Kapiteln und Karten beginnen
 mit dem Slug des Kurstitels. Nach dem Löschen eines Kurses bleibt sein Name in dieser Form gespeichert: in der Cloud,
-bis der Account gelöscht wird, auf dem Gerät, bis alle lokalen Daten gelöscht werden. Lokale Löschvermerke werden auch
-nach dem Hochladen nicht entfernt.
+bis der Account gelöscht wird, auf dem Gerät, bis die Zeile neuer vom Server zurückkommt oder lokale Daten
+gelöscht werden. Nach dem Hochladen allein werden lokale Löschvermerke nicht entfernt.
 
 ## Sync ohne automatischen Test
 

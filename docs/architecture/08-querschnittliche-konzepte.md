@@ -29,17 +29,17 @@ eigener Mailanbieter. Technisch gilt:
 
 ### Aufbewahrung und Löschung
 
-| Daten                                              | Ort                      | Aufbewahrung                           | Löschung                                                                  |
-| -------------------------------------------------- | ------------------------ | -------------------------------------- | ------------------------------------------------------------------------- |
-| Kurse, Kapitel, Karten, Fortschritt, PDFs          | Gerät (IndexedDB)        | bis Lernende sie löschen               | Kurs löschen, „Alle Daten auf diesem Gerät löschen“, Browserdaten löschen |
-| Löschvermerke auf dem Gerät (Schlüssel und `_ts`)  | Gerät (`tombstones`)     | bis alle lokalen Daten gelöscht werden | „Alle Daten auf diesem Gerät löschen“, Browserdaten löschen               |
-| Sicherung vor dem ersten Sync                      | Gerät (`local`)          | wie oben                               | wie oben                                                                  |
-| Kopie der Lerndaten                                | Supabase, `records`      | solange der Account besteht            | einzelne Zeilen per Sync; alles sofort mit „Account löschen“              |
-| Löschvermerke (`deleted`, nur Schlüssel und `_ts`) | Supabase, `records`      | solange der Account besteht            | mit dem Account                                                           |
-| Speicherverbrauch                                  | Supabase, `record_usage` | solange der Account besteht            | mit dem Account (Fremdschlüssel mit `on delete cascade`)                  |
-| E-Mail, Passwort-Hash, Zeitpunkte                  | Supabase Auth            | solange der Account besteht            | „Account löschen“                                                         |
-| Anmeldeprotokolle (IP-Adresse, Browserkennung)     | Supabase                 | kurz; die Dauer legt Supabase fest     | automatisch                                                               |
-| Verbindungsdaten beim Laden der Website            | Cloudflare               | legt Cloudflare fest                   | automatisch                                                               |
+| Daten                                              | Ort                      | Aufbewahrung                                                                 | Löschung                                                                                                     |
+| -------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Kurse, Kapitel, Karten, Fortschritt, PDFs          | Gerät (IndexedDB)        | bis Lernende sie löschen                                                     | Kurs löschen, „Alle Daten auf diesem Gerät löschen“, Browserdaten löschen                                    |
+| Löschvermerke auf dem Gerät (Schlüssel und `_ts`)  | Gerät (`tombstones`)     | bis die Zeile neuer vom Server zurückkommt oder lokale Daten gelöscht werden | „Alle Daten auf diesem Gerät löschen“, „Lokale Daten löschen und diesen Account laden“, Browserdaten löschen |
+| Sicherung vor dem ersten Sync                      | Gerät (`local`)          | wie oben                                                                     | wie oben                                                                                                     |
+| Kopie der Lerndaten                                | Supabase, `records`      | solange der Account besteht                                                  | einzelne Zeilen per Sync; alles sofort mit „Account löschen“                                                 |
+| Löschvermerke (`deleted`, nur Schlüssel und `_ts`) | Supabase, `records`      | solange der Account besteht                                                  | mit dem Account                                                                                              |
+| Speicherverbrauch                                  | Supabase, `record_usage` | solange der Account besteht                                                  | mit dem Account (Fremdschlüssel mit `on delete cascade`)                                                     |
+| E-Mail, Passwort-Hash, Zeitpunkte                  | Supabase Auth            | solange der Account besteht                                                  | „Account löschen“                                                                                            |
+| Anmeldeprotokolle (IP-Adresse, Browserkennung)     | Supabase                 | kurz; die Dauer legt Supabase fest                                           | automatisch                                                                                                  |
+| Verbindungsdaten beim Laden der Website            | Cloudflare               | legt Cloudflare fest                                                         | automatisch                                                                                                  |
 
 Begründung der Fristen: Die Cloud-Kopie existiert nur, damit der Account auf mehreren Geräten lernen kann; sie wird
 also genau so lange gebraucht, wie der Account besteht. Löschvermerke müssen so lange bleiben, damit ein Gerät, das
@@ -68,7 +68,9 @@ Was je Installation verschieden ist, kommt beim Bauen aus `VITE_*`-Variablen; di
 ## Mehrsprachigkeit
 
 - Oberfläche, Prompts, Fehlermeldungen des Imports und Demo-Kapitel gibt es auf Deutsch und Englisch, übersetzt
-  direkt im Code mit `tr('Deutsch', 'English')` ([ADR 0007](../adr/0007-texte-inline-uebersetzt.md)).
+  direkt im Code mit `tr('Deutsch', 'English')` ([ADR 0007](../adr/0007-texte-inline-uebersetzt.md)), Mehrzahl über
+  `plural(n, …)`. Texte außerhalb von Komponenten müssen beim Gebrauch ausgewertet werden, deshalb sind Listen wie
+  `STORY_STYLES()` oder `LEVEL_LABEL()` Funktionen statt Konstanten; ein Sprachwechsel rendert die ganze App neu.
 - Die Sprache gilt pro Gerät (`localStorage`) und wird nicht synchronisiert; Standard ist die Sprache des Browsers.
 - Lerninhalte entstehen in der Sprache des PDFs, unabhängig von der Oberfläche.
 - Impressum und Datenschutzerklärung gibt es nur auf Deutsch; die englische Oberfläche weist darauf hin.

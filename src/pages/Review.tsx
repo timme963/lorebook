@@ -18,7 +18,7 @@ interface Item {
 }
 
 const SESSION_MAX = 50;
-/** A card due again within this time ("again", or hard on a new card) comes back in the running session. */
+/** A card due again within this time comes back in the running session. */
 const SAME_SESSION_MS = 60 * 60 * 1000;
 /** How many other cards come in between before it shows up again. */
 const REQUEUE_GAP = 3;

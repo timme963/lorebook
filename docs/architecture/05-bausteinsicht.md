@@ -62,16 +62,16 @@ Basis, auf der alles mit Daten aufsetzt; `sync` kennt die Fachmodule nicht, sond
 
 IndexedDB über Dexie, Datenbank `lorebook`. Die Typen stehen in [`db.ts`](../../src/lib/db.ts).
 
-| Tabelle      | Inhalt                                                                                    | Schlüssel                     | Synchronisiert |
-| ------------ | ----------------------------------------------------------------------------------------- | ----------------------------- | -------------- |
-| `courses`    | Titel, Quelle, Prüfungstermin, Stern, Position in der Liste                               | Slug des Titels               | ja             |
-| `chapters`   | importierter Inhalt (Lernziele, Fragen, Story) und Fortschritt (Phase, Antworten, Punkte) | `<kurs>:<kapitelnummer>`      | ja             |
-| `cards`      | eine Karte pro Frage mit FSRS-Zustand und Fälligkeit                                      | `<kapitel>:<frage-id>`        | ja             |
-| `meta`       | XP und Lerntage pro Gerät, Ergebnisse der Probeklausur                                    | frei, z. B. `xp:<gerät>`      | ja             |
-| `reviews`    | Protokoll jeder Bewertung                                                                 | fortlaufend                   | nein           |
-| `pdfs`       | das hinterlegte PDF eines Kurses                                                          | Kurs                          | nein, nie      |
-| `local`      | Geräte-ID, Sync-Zustand, Erinnerungszeit                                                  | frei, z. B. `sync:pushCursor` | nein           |
-| `tombstones` | Löschvermerke; bleiben, bis alle lokalen Daten gelöscht werden                            | `<tabelle>:<id>`              | als Löschung   |
+| Tabelle      | Inhalt                                                                                               | Schlüssel                     | Synchronisiert |
+| ------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------- | -------------- |
+| `courses`    | Titel, Quelle, Prüfungstermin, Stern, Position in der Liste                                          | Slug des Titels               | ja             |
+| `chapters`   | importierter Inhalt (Lernziele, Fragen, Story) und Fortschritt (Phase, Antworten, Punkte)            | `<kurs>:<kapitelnummer>`      | ja             |
+| `cards`      | eine Karte pro Frage mit FSRS-Zustand und Fälligkeit                                                 | `<kapitel>:<frage-id>`        | ja             |
+| `meta`       | XP und Lerntage pro Gerät, Ergebnisse der Probeklausur                                               | frei, z. B. `xp:<gerät>`      | ja             |
+| `reviews`    | Protokoll jeder Bewertung                                                                            | fortlaufend                   | nein           |
+| `pdfs`       | das hinterlegte PDF eines Kurses                                                                     | Kurs                          | nein, nie      |
+| `local`      | Geräte-ID, Sync-Zustand, Erinnerungszeit                                                             | frei, z. B. `sync:pushCursor` | nein           |
+| `tombstones` | Löschvermerke; bleiben, bis die Zeile neuer vom Server zurückkommt oder lokale Daten gelöscht werden | `<tabelle>:<id>`              | als Löschung   |
 
 - **Sprechende Schlüssel statt Zufalls-IDs**: Importiert man dasselbe Kapitel auf zwei Geräten, entsteht dieselbe
   Zeile, und der Sync führt sie zusammen, statt zwei Kopien anzulegen. Ein erneuter Import desselben Kapitels ersetzt
